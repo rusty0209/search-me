@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from searchme_kb.agent.analysis import detect_conflicts
+from searchme_kb.agent.analysis import detect_conflicts, evaluate_result
 from searchme_kb.agent.plan import interpret_question, plan_subquestions, research_terms
-from searchme_kb.agent.types import EvidenceItem
+from searchme_kb.agent.types import EvidenceItem, ResearchSubquestion
 
 
 def evidence(chunk_id: str, doc_id: str, text: str) -> EvidenceItem:
@@ -52,6 +52,34 @@ def test_planner_does_not_add_specialized_questions_for_unknown_topic():
 def test_research_terms_drop_candidate_scaffolding():
     assert research_terms("Why would Rusty be a strong candidate?") == []
     assert "retrieval" in research_terms("What retrieval work is documented?")
+
+
+def test_history_is_framing_not_a_specific_evidence_term():
+    terms = research_terms("What is Rusty's salary history?")
+    assert "history" not in terms
+    assert terms == ["salary"]
+
+
+def test_passage_matching_only_history_is_rejected():
+    subquestion = ResearchSubquestion(
+        id="q1",
+        question="What is Rusty's salary history?",
+        retrieval_query="What is Rusty's salary history?",
+        rationale="Direct question.",
+        focus="direct",
+    )
+    result = {
+        "chunk_id": "chunk-a",
+        "doc_id": "experience.example",
+        "text": "No code or review history was supplied for this project.",
+        "claim_status": "user_provided",
+        "evidence_grade": "production",
+        "doc_type": "professional_experience",
+        "score": 1.0,
+    }
+    _item, selected, reason = evaluate_result(result, subquestion)
+    assert selected is False
+    assert reason == "low_specific_query_overlap"
 
 
 def test_conflict_detector_flags_opposing_negation_across_documents():

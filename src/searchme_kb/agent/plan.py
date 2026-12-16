@@ -19,8 +19,8 @@ GENERIC_RESEARCH_TERMS = frozenset(
     address addresses appear appearing application applications best build building builds
     built candidate candidates claim claims demonstrate demonstrated demonstrates describe
     describes directly distinguish distinguishes document documented documents evidence
-    example examples experience experiences good interviewer investigate involving know
-    knows only parker passage passages question questions relevant role roles rusty should
+    example examples experience experiences good history interviewer investigate involving
+    know knows only parker passage passages question questions relevant role roles rusty should
     solely strong strongest technical work worked working works
     """.split()
 )
