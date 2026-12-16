@@ -50,3 +50,12 @@ class IngestRequest(BaseModel):
     prune: bool = False
     dry_run: bool = False
     include_private: bool = False
+
+
+class AgentInvestigateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    query: str = Field(min_length=1, max_length=2000)
+    filters: FilterModel | None = None
+    top_k_per_question: int = Field(default=4, ge=1, le=10)
+    max_subquestions: int = Field(default=6, ge=1, le=10)

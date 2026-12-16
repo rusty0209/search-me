@@ -4,8 +4,9 @@ Search Me is an evidence-first personal engineering knowledge base. It ingests t
 Markdown/TXT/JSON/PDF documents, indexes chunk vectors in Qdrant, and answers questions
 through a hybrid retrieval and citation-checked generation pipeline.
 
-The ingestion engine, retrieval pipeline and HTTP API are implemented here. The web
-frontend lives outside this repository.
+The ingestion engine, retrieval pipeline, investigation agent and HTTP API are
+implemented here. A minimal no-build trace console is served at `/agent`; the primary
+web frontend lives outside this repository.
 
 ## What is implemented
 
@@ -41,8 +42,23 @@ frontend lives outside this repository.
   insufficient), the retrieved passages, retrieval metadata, an evidence-sufficiency
   assessment and model information.
 
+### Investigation agent
+
+- Plans evidence-oriented subquestions for complex questions about documented experience.
+- Retrieves per subquestion, rejects weak matches, checks claim status and evidence grade,
+  and separates verified excerpts from reported claims and labelled interpretations.
+- Flags possible contradictions without resolving them.
+- Returns strengths, limitations, evidence gaps and a complete research trace.
+
 The stage-by-stage design and the reason each stage exists are in
-[`docs/retrieval-pipeline.md`](docs/retrieval-pipeline.md).
+[`docs/retrieval-pipeline.md`](docs/retrieval-pipeline.md). The agent workflow and trace
+contract are in [`docs/agent-workflow.md`](docs/agent-workflow.md).
+
+### Transcript console
+
+`GET /agent` serves a no-build page that calls the investigation endpoint and renders the
+answer, questions, retrieval results, selected and rejected evidence, cross-checks and
+remaining uncertainties.
 
 ## HTTP API
 
@@ -50,7 +66,9 @@ The stage-by-stage design and the reason each stage exists are in
 | --- | --- | --- |
 | POST | `/api/search` | Hybrid retrieval only; ranked chunks with scores |
 | POST | `/api/ask` | Retrieve, ground, generate an answer with citations |
+| POST | `/api/agent/investigate` | Run the investigation workflow and return its trace |
 | POST | `/api/ingest` | Re-run ingestion against the configured knowledge directory |
+| GET | `/agent` | No-build research trace console |
 | GET | `/api/sources` | Public indexed documents and section inventory |
 | GET | `/api/projects` | Public documents with `doc_type: project` |
 | GET | `/api/projects/{project_id}` | One project document plus its chunks |
@@ -59,6 +77,10 @@ The stage-by-stage design and the reason each stage exists are in
 `/api/ask` returns `answer`, `citations`, `retrieved_chunks`, `retrieval_metadata`,
 `evidence_sufficiency`, `model`, plus `status` and `grounding`. `/api/ingest` requires
 `X-Ingest-Token` when `INGEST_TOKEN` is set.
+
+`/api/agent/investigate` returns `answer`, `citations`, `confirmed_facts`,
+`reported_claims`, `interpretations`, `assessment`, `evidence`, `trace` and `model`.
+See [`docs/agent-workflow.md`](docs/agent-workflow.md) for the status and trace fields.
 
 ## Install
 
@@ -113,6 +135,10 @@ curl -s localhost:8000/api/ask \
   -H 'content-type: application/json' \
   -d '{"query":"How was query rewrite evaluated?"}'
 
+curl -s localhost:8000/api/agent/investigate \
+  -H 'content-type: application/json' \
+  -d '{"query":"What technical gaps should an interviewer investigate?"}'
+
 curl -s -X POST localhost:8000/api/ingest \
   -H 'content-type: application/json' -H "X-Ingest-Token: $INGEST_TOKEN" \
   -d '{"prune":false}'
@@ -146,10 +172,11 @@ src/searchme_kb/
   pipeline.py     discovery, dedupe, diffing, indexing, pruning
   cli.py          validate / ingest / reindex / status
   rag/            query text, BM25, fusion, rerank, context, LLM, grounding, service
-  api/            FastAPI request models, app factory, ASGI entry point
+  agent/          question planning, evidence analysis, investigation service
+  api/            FastAPI request models, app factory, trace console, ASGI entry point
 knowledge/        the corpus (see docs/content-guide.md)
 docs/             content guide, provenance, retrieval pipeline
-tests/            ingestion, retrieval unit tests and API integration tests
+tests/            ingestion, retrieval, agent unit tests and API integration tests
 ```
 
 ## Design notes and limits
@@ -174,5 +201,10 @@ tests/            ingestion, retrieval unit tests and API integration tests
 - **Grounding is not entailment verification.** It verifies that cited chunk IDs were in
   the context and can measure lexical overlap. A cited sentence can still misread its
   source; citations make that auditable rather than impossible.
+- **The agent answer is extractive.** It quotes selected passages and labels inferences;
+  it does not use an LLM to write candidate assessments. Technology tags are never used
+  as evidence of applied experience.
+- **The agent planner is rule-based.** It is deterministic and testable, but can miss a
+  useful research angle outside its templates.
 - **No end-user authentication.** Only the ingest endpoint has an optional shared token.
   Deploy behind an authenticated proxy if the knowledge base contains private material.

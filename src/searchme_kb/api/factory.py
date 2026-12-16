@@ -10,7 +10,9 @@ import secrets
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import HTMLResponse
 
+from ..agent import InvestigationAgent
 from ..config import Settings
 from ..embeddings import Embedder, build_embedder
 from ..rag.llm import LLMClient, LLMError
@@ -18,7 +20,8 @@ from ..rag.rerank import Reranker
 from ..rag.service import RAGService
 from ..rag.types import RetrievalFilters
 from ..store import VectorStore, build_store
-from .schemas import AskRequest, IngestRequest, SearchRequest
+from .agent_ui import AGENT_PAGE
+from .schemas import AgentInvestigateRequest, AskRequest, IngestRequest, SearchRequest
 
 
 def _service_error(exc: Exception) -> HTTPException:
@@ -61,6 +64,8 @@ def create_app(
         description="Evidence-first hybrid retrieval and grounded answer generation.",
     )
     app.state.service = service
+    agent = InvestigationAgent(service)
+    app.state.agent = agent
 
     def filters_for(request: SearchRequest) -> RetrievalFilters | None:
         return request.filters.to_filters() if request.filters else None
@@ -87,6 +92,18 @@ def create_app(
                 top_k=request.top_k,
                 rewrite=request.rewrite,
                 rerank=request.rerank,
+            )
+        except Exception as exc:
+            raise _service_error(exc) from exc
+
+    @app.post("/api/agent/investigate")
+    def investigate(request: AgentInvestigateRequest) -> dict[str, Any]:
+        try:
+            return agent.investigate(
+                request.query,
+                filters=request.filters.to_filters() if request.filters else None,
+                top_k_per_question=request.top_k_per_question,
+                max_subquestions=request.max_subquestions,
             )
         except Exception as exc:
             raise _service_error(exc) from exc
@@ -135,6 +152,10 @@ def create_app(
         if item is None:
             raise HTTPException(status_code=404, detail=f"project {project_id!r} not found")
         return item
+
+    @app.get("/agent", response_class=HTMLResponse)
+    def agent_page() -> str:
+        return AGENT_PAGE
 
     @app.get("/health")
     def health():
