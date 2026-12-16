@@ -5,8 +5,8 @@ Markdown/TXT/JSON/PDF documents, indexes chunk vectors in Qdrant, and answers qu
 through a hybrid retrieval and citation-checked generation pipeline.
 
 The ingestion engine, retrieval pipeline, investigation agent and HTTP API are
-implemented here. A minimal no-build trace console is served at `/agent`; the primary
-web frontend lives outside this repository.
+implemented here. A minimal no-build trace console is served at `/agent`. The primary
+multi-page frontend lives in [`frontend/`](frontend/) and can be deployed to GitHub Pages.
 
 ## What is implemented
 
@@ -78,9 +78,28 @@ remaining uncertainties.
 `evidence_sufficiency`, `model`, plus `status` and `grounding`. `/api/ingest` requires
 `X-Ingest-Token` when `INGEST_TOKEN` is set.
 
+Browser origins allowed to call the API are configured with `CORS_ORIGINS` (comma-separated),
+for example `CORS_ORIGINS=http://localhost:8080,https://rusty0209.github.io`. CORS is only
+enabled when at least one origin is configured.
+
 `/api/agent/investigate` returns `answer`, `citations`, `confirmed_facts`,
 `reported_claims`, `interpretations`, `assessment`, `evidence`, `trace` and `model`.
 See [`docs/agent-workflow.md`](docs/agent-workflow.md) for the status and trace fields.
+
+## Frontend
+
+The frontend is a static multi-page site under `frontend/`. It connects Search and Ask to
+this API, keeps project pages crawlable, and falls back to a clearly labeled local corpus
+demo when the API is unreachable. Generated files come only from public knowledge records.
+
+```bash
+python3 scripts/build_frontend.py
+python3 -m http.server 8080 --directory frontend
+```
+
+Set `SITE_URL` when generating for a different deployment path and configure `CORS_ORIGINS`
+on the API. `.github/workflows/pages.yml` builds and deploys the frontend to GitHub Pages.
+Frontend setup and demo behavior are documented in [`frontend/README.md`](frontend/README.md).
 
 ## Install
 

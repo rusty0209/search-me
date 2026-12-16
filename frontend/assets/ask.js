@@ -1,0 +1,307 @@
+(function () {
+  "use strict";
+  const S = window.SearchMe;
+  if (!S) return;
+  const form = document.getElementById("ask-form");
+  const input = document.getElementById("ask-question");
+  const submit = document.getElementById("ask-submit");
+  const conversation = document.getElementById("conversation");
+  const initial = document.getElementById("ask-initial");
+  if (!form || !input || !conversation) return;
+
+  const HEADINGS = new Set([
+    "confirmed facts (documents marked verified)",
+    "reported claims (user-provided; not independently verified)",
+    "candidate passages (local keyword matches)",
+    "reasonable interpretation (not a source claim)",
+    "cross-check warning (unresolved)",
+    "limitations",
+    "evidence gaps"
+  ]);
+
+  function markerIndexMap(citations) {
+    const map = new Map();
+    (citations || []).forEach((citation, index) => {
+      if (citation && citation.marker) map.set(citation.marker, index + 1);
+    });
+    return map;
+  }
+
+  function answerHtml(text, citations) {
+    const markers = markerIndexMap(citations);
+    const lines = String(text || "").split(/\r?\n/);
+    const out = [];
+    let inList = false;
+    const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) { closeList(); return; }
+      if (/^evidence brief:/i.test(trimmed)) { closeList(); out.push("<h4>" + S.escapeHtml(trimmed) + "</h4>"); return; }
+      if (HEADINGS.has(trimmed.toLowerCase())) { closeList(); out.push("<h4>" + S.escapeHtml(trimmed) + "</h4>"); return; }
+      const withCitations = S.escapeHtml(trimmed).replace(/\[chunk:([^\]]+)\]/g, (whole, id) => {
+        const n = markers.get("[chunk:" + id + "]");
+        if (!n) return '<span class="cite cite--unknown" title="Citation was not returned for this marker">?</span>';
+        return '<a class="cite" href="#citation-' + n + '" data-cite-open="' + n + '" aria-label="Jump to citation ' + n + '">' + n + "</a>";
+      });
+      if (/^[-*]\s+/.test(trimmed)) {
+        if (!inList) { out.push("<ul>"); inList = true; }
+        out.push("<li>" + withCitations.replace(/^[-*]\s+/, "") + "</li>");
+      } else {
+        closeList();
+        out.push("<p>" + withCitations + "</p>");
+      }
+    });
+    closeList();
+    return out.join("");
+  }
+
+  function itemText(item) {
+    if (item == null) return "";
+    if (typeof item === "string") return item;
+    if (typeof item === "object") {
+      const value = item.statement || item.description || item.summary || item.reason || item.text || item.check;
+      if (value) return String(value);
+      try { return JSON.stringify(item); } catch (_) { return "Structured item"; }
+    }
+    return String(item);
+  }
+
+  function itemList(items, fallback) {
+    if (!Array.isArray(items) || !items.length) return '<p class="muted">' + S.escapeHtml(fallback || "None returned.") + "</p>";
+    return items.map((item) => "<p>" + S.escapeHtml(itemText(item)) + "</p>").join("");
+  }
+
+  function citationCard(citation, index) {
+    const number = index + 1;
+    const section = citation.section_heading || (Array.isArray(citation.section_path) ? citation.section_path.join(" › ") : citation.section_path) || "section not recorded";
+    const external = citation.source_url && S.isHttp(citation.source_url) ? citation.source_url : "";
+    const doc = S.docMap.get(citation.doc_id);
+    const recordHref = doc ? S.docUrl(doc) : S.root + "evidence.html?doc=" + encodeURIComponent(citation.doc_id || "");
+    return '<article class="citation-card" id="citation-' + number + '">' +
+      '<div class="citation-card__top"><span class="citation-card__num">' + number + "</span><div>" +
+        "<h4>" + S.escapeHtml(citation.title || citation.doc_id || "Untitled source") + "</h4>" +
+        '<div class="citation-card__meta">' +
+          (citation.claim_status ? S.statusBadge(citation.claim_status) : "") +
+          (citation.evidence_grade ? S.gradeBadge(citation.evidence_grade) : "") +
+          (citation.support_label ? S.badge(S.label(citation.support_label), "neutral") : "") +
+        "</div>" +
+        '<p class="citation-card__source">' + S.escapeHtml(section) +
+          (citation.locator ? " · " + S.escapeHtml(citation.locator) : "") +
+          ' · <a href="' + S.escapeHtml(recordHref) + '">' + S.escapeHtml(citation.doc_id || "record") + "</a></p>" +
+      "</div></div>" +
+      '<details class="source-passage"><summary>Open source passage</summary><p>' + S.escapeHtml(citation.passage || "No passage was returned.") + "</p>" +
+        (external ? '<p><a href="' + S.escapeHtml(external) + '" rel="noopener noreferrer">External source</a></p>' : "") +
+        (Array.isArray(citation.scope_warnings) && citation.scope_warnings.length ? "<p>" + S.escapeHtml(citation.scope_warnings.join(" ")) + "</p>" : "") +
+      "</details></article>";
+  }
+
+  function traceHtml(data) {
+    const trace = data.trace || {};
+    const rounds = Array.isArray(trace.retrieval_rounds) ? trace.retrieval_rounds : [];
+    const rejected = (data.evidence && Array.isArray(data.evidence.rejected)) ? data.evidence.rejected : [];
+    const checks = Array.isArray(trace.cross_checks) ? trace.cross_checks : [];
+    const conflicts = Array.isArray(trace.conflicts) ? trace.conflicts : [];
+    const uncertainties = Array.isArray(trace.remaining_uncertainties) ? trace.remaining_uncertainties : [];
+    const notes = trace.notes && typeof trace.notes === "object" ? trace.notes : {};
+    let body = '<div class="trace-body">';
+    body += '<p class="trace-note"><strong>Selection rule.</strong> ' + S.escapeHtml(notes.selection_rule || "The investigation workflow selected and rejected evidence before producing the brief.") + "</p>";
+    rounds.forEach((round, index) => {
+      const hits = Array.isArray(round.retrieved) ? round.retrieved : [];
+      body += '<details class="trace-round"><summary>Question ' + (index + 1) + ": " + S.escapeHtml(round.question || "untitled question") + " · " + (Array.isArray(round.selected_chunk_ids) ? round.selected_chunk_ids.length : 0) + " selected</summary>" +
+        '<div class="trace-round__body"><p class="trace-round__query">Retrieval query: ' + S.escapeHtml(round.retrieval_query || "not recorded") + "</p><div class=\"trace-hits\">" +
+        hits.map((hit) => '<div class="trace-hit" data-selected="' + (hit.selected ? "true" : "false") + '">' +
+          '<span class="trace-hit__rank">#' + S.escapeHtml(hit.rank == null ? "?" : hit.rank) + "</span>" +
+          '<span class="trace-hit__id">' + S.escapeHtml(hit.doc_id || "unknown") + " · " + S.escapeHtml(hit.support_label || "unlabeled") + " · score " + S.escapeHtml(hit.score == null ? "—" : hit.score) + "</span>" +
+          '<span class="trace-hit__state">' + (hit.selected ? "selected" : "rejected" + (hit.rejection_reason ? ": " + S.escapeHtml(hit.rejection_reason) : "")) + "</span>" +
+        "</div>").join("") +
+        "</div></div></details>";
+    });
+    if (!rounds.length) body += '<p class="trace-note">No retrieval rounds were returned.</p>';
+    if (rejected.length) {
+      body += '<details class="trace-round"><summary>Rejected evidence · ' + rejected.length + "</summary><div class=\"trace-round__body\"><div class=\"trace-list\">" +
+        rejected.map((entry) => '<p class="trace-note"><strong>' + S.escapeHtml(entry.evidence && entry.evidence.title || "Untitled record") + ".</strong> " + S.escapeHtml(entry.reason || "No reason returned.") + "</p>").join("") +
+        "</div></div></details>";
+    }
+    if (checks.length) {
+      body += '<details class="trace-round"><summary>Cross-checks · ' + checks.length + "</summary><div class=\"trace-round__body\"><div class=\"trace-list\">" +
+        checks.map((check) => '<p class="trace-note"><strong>' + S.escapeHtml(check.claim_ref || check.chunk_id || "claim") + ".</strong> " + S.escapeHtml(check.check || "") + " · " + S.escapeHtml(check.result || "no result") + (check.independent_verification === false ? " · no independent verification" : "") + "</p>").join("") +
+        "</div></div></details>";
+    }
+    if (conflicts.length || uncertainties.length) {
+      body += '<details class="trace-round"><summary>Uncertainties · ' + (conflicts.length + uncertainties.length) + "</summary><div class=\"trace-round__body\"><div class=\"trace-list\">" +
+        conflicts.map((item) => '<p class="trace-note"><strong>Conflict.</strong> ' + S.escapeHtml(itemText(item)) + "</p>").join("") +
+        uncertainties.map((item) => '<p class="trace-note"><strong>Uncertainty.</strong> ' + S.escapeHtml(itemText(item)) + "</p>").join("") +
+        "</div></div></details>";
+    }
+    const noteKeys = Object.keys(notes).filter((key) => key !== "selection_rule" && typeof notes[key] === "string" && notes[key]);
+    if (noteKeys.length) {
+      body += '<details class="trace-round"><summary>Workflow notes</summary><div class="trace-round__body"><div class="trace-list">' +
+        noteKeys.map((key) => '<p class="trace-note"><strong>' + S.escapeHtml(S.label(key)) + ".</strong> " + S.escapeHtml(typeof notes[key] === "string" ? notes[key] : itemText(notes[key])) + "</p>").join("") +
+        "</div></div></details>";
+    }
+    body += "</div>";
+    return '<details class="trace"><summary>Research trace · ' + rounds.length + (rounds.length === 1 ? " round" : " rounds") + " · " + rejected.length + " rejected</summary>" + body + "</details>";
+  }
+
+  function sufficiency(data) {
+    const status = data.status || "unknown";
+    const labels = {
+      answered: ["Answered from selected evidence", "The workflow returned a brief. Check the cited passages, limitations, and evidence gaps before treating it as complete."],
+      partial: ["Partial evidence", "The workflow found some support, but the evidence does not cover the whole question. Read the gaps before relying on the answer."],
+      insufficient_evidence: ["Insufficient evidence", "No selected passage supported an answer. The absence of an answer is the result, not a failure to hide."]
+    };
+    const chosen = labels[status] || [S.label(status), "The workflow returned a status this interface does not map. Inspect the assessment and trace below."];
+    return '<div class="sufficiency" data-level="' + S.escapeHtml(status) + '"><span class="sufficiency__mark" aria-hidden="true"></span><div><h3>Evidence sufficiency · ' + S.escapeHtml(chosen[0]) + "</h3><p>" + S.escapeHtml(chosen[1]) + " This is the workflow status, not a truth score.</p></div></div>";
+  }
+
+  function assessmentHtml(data) {
+    const assessment = data.assessment || {};
+    return '<section class="answer-section" aria-labelledby="assessment-heading"><div class="answer-section__head"><h3 id="assessment-heading">Assessment</h3></div><div class="assessment-grid">' +
+      "<div><h4>Strengths</h4>" + itemList(assessment.strengths, "No supportable strengths found.") + "</div>" +
+      "<div><h4>Limitations</h4>" + itemList(assessment.limitations, "None returned.") + "</div>" +
+      "<div><h4>Evidence gaps</h4>" + itemList(assessment.evidence_gaps, "None returned.") + "</div>" +
+    "</div></section>";
+  }
+
+  function citationsHtml(citations) {
+    if (!citations || !citations.length) return '<section class="answer-section"><div class="answer-section__head"><h3>Citations</h3></div><p class="muted">No citations were returned.</p></section>';
+    return '<section class="answer-section" aria-labelledby="citations-heading"><div class="answer-section__head"><h3 id="citations-heading">Citations <span class="muted">' + citations.length + "</span></h3></div><div class=\"citation-list\">" + citations.map(citationCard).join("") + "</div></section>";
+  }
+
+  function agentHtml(data) {
+    const citations = Array.isArray(data.citations) ? data.citations : [];
+    const counts = data.counts || {};
+    return '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Evidence investigation</div><div class="assistant-meta">' +
+        S.statusBadge(data.status || "unknown") +
+        S.badge((counts.evidence_selected || 0) + " selected", "neutral") +
+        S.badge((counts.conflicts || 0) + " conflicts", "neutral") +
+      "</div></div><div class=\"assistant-body\">" +
+      sufficiency(data) +
+      '<div class="answer-body">' + answerHtml(data.answer, citations) + "</div>" +
+      assessmentHtml(data) +
+      citationsHtml(citations) +
+      traceHtml(data) +
+    "</div>";
+  }
+
+  function demoCitation(result, index) {
+    const doc = result._doc || S.docMap.get(result.doc_id) || {};
+    return {
+      marker: "[chunk:demo-" + (index + 1) + "]",
+      chunk_id: "demo-" + (index + 1),
+      doc_id: result.doc_id,
+      title: result.title,
+      section_heading: Array.isArray(result.section_path) ? result.section_path.join(" › ") : result.section_path,
+      section_path: result.section_path,
+      passage: result.text,
+      claim_status: result.claim_status || doc.claim_status,
+      evidence_grade: result.evidence_grade || doc.evidence_grade,
+      support_label: "local demo match",
+      scope_warnings: ["Local keyword demo only. Not retrieved, reranked, selected, or assessed by the investigation API."]
+    };
+  }
+
+  function demoHtml(query) {
+    const results = S.localSearch(query, {}, { top_k: 4 });
+    const citations = results.map(demoCitation);
+    const lines = [];
+    lines.push("Local demo evidence brief: " + query, "");
+    lines.push("Candidate passages (local keyword matches)", "- These are records to inspect, not confirmed facts or generated claims.");
+    if (results.length) {
+      results.forEach((result, index) => {
+        const section = Array.isArray(result.section_path) ? result.section_path.join(" › ") : (result.section_path || "section");
+        lines.push("- “" + result.text + "” — " + result.title + ", " + section + " " + citations[index].marker);
+      });
+    } else {
+      lines.push("- No public record shared enough specific terms with the question.");
+    }
+    lines.push("", "Limitations", "- The FastAPI investigation service was not reachable, so no answer was generated and no agent trace exists.");
+    lines.push("- This is a local keyword scan of the static public corpus. It does not reproduce backend retrieval, reranking, grounding, or cross-checks.");
+    lines.push("", "Evidence gaps", "- Evidence sufficiency was not assessed by the backend.");
+    const body = lines.join("\n");
+    return '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Local demo · no agent response</div><div class="assistant-meta">' + S.statusBadge("needs_evidence") + S.badge("demo", "neutral") + "</div></div><div class=\"assistant-body\">" +
+      '<div class="status-banner status-banner--demo ask-demo-note" role="status"><div><strong>Demo mode.</strong> The FastAPI API was not reachable. This is not a generated answer or a research trace. It is a local keyword brief over public records, shown so the page remains useful.</div></div>' +
+      '<div class="sufficiency" data-level="demo"><span class="sufficiency__mark" aria-hidden="true"></span><div><h3>Evidence sufficiency · Not assessed</h3><p>The demo did not run the backend\'s evidence checks. Treat the records as leads to inspect, not as a supported conclusion.</p></div></div>' +
+      '<div class="answer-body">' + answerHtml(body, citations) + "</div>" +
+      citationsHtml(citations) +
+      '<details class="trace"><summary>Research trace · unavailable in demo</summary><div class="trace-body"><p class="trace-note">No trace exists because the backend investigation workflow did not run. Start the FastAPI service and configure the public API base URL to use the live trace.</p></div></details>' +
+    "</div>";
+  }
+
+  function addUserTurn(question) {
+    const turn = document.createElement("div");
+    turn.className = "turn turn--user";
+    turn.innerHTML = '<span class="turn__label">You</span><p>' + S.escapeHtml(question) + "</p>";
+    conversation.appendChild(turn);
+  }
+
+  function addAssistantLoading() {
+    const turn = document.createElement("div");
+    turn.className = "turn turn--assistant";
+    turn.setAttribute("role", "status");
+    turn.innerHTML = '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Investigating public records</div></div><div class="ask-loading"><span>Selecting evidence and checking the record…</span><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+    conversation.appendChild(turn);
+    turn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return turn;
+  }
+
+  function addAssistantHtml(html) {
+    const turn = document.createElement("div");
+    turn.className = "turn turn--assistant";
+    turn.innerHTML = html;
+    conversation.appendChild(turn);
+    turn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function investigate(question) {
+    if (!question) return;
+    if (initial) initial.hidden = true;
+    addUserTurn(question);
+    const loading = addAssistantLoading();
+    submit.disabled = true;
+    input.setAttribute("aria-busy", "true");
+    try {
+      const payload = await S.requestJson("/api/agent/investigate", {
+        method: "POST",
+        body: { query: question },
+        timeout: 60000
+      });
+      loading.remove();
+      addAssistantHtml(agentHtml(payload));
+    } catch (error) {
+      S.setApiState("demo", "Demo corpus");
+      loading.remove();
+      addAssistantHtml(demoHtml(question));
+    } finally {
+      submit.disabled = false;
+      input.removeAttribute("aria-busy");
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    investigate(input.value.trim());
+  });
+  S.$$("[data-question]").forEach((button) => {
+    button.addEventListener("click", () => {
+      input.value = button.dataset.question || "";
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-cite-open]");
+    if (!link) return;
+    const card = document.getElementById("citation-" + link.dataset.citeOpen);
+    const details = card && card.querySelector("details");
+    if (details) details.open = true;
+  });
+  input.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      if (form.requestSubmit) form.requestSubmit();
+    }
+  });
+})();

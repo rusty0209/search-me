@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project catalog · Search Me</title>
+  <meta name="description" content="A searchable catalog of Rusty Parker&#x27;s engineering project records, each labeled by evidence grade and claim status.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://rusty0209.github.io/search-me/projects/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Search Me">
+  <meta property="og:title" content="Project catalog · Search Me">
+  <meta property="og:description" content="A searchable catalog of Rusty Parker&#x27;s engineering project records, each labeled by evidence grade and claim status.">
+  <meta property="og:url" content="https://rusty0209.github.io/search-me/projects/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/config.js" defer></script>
+  <script src="../assets/data.js" defer></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="page-projects">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Primary">
+      <a href="../search.html">Search</a>
+      <a href="../ask.html">Ask</a>
+      <a href="../projects/index.html" aria-current="page">Projects</a>
+      <a href="../evidence.html">Evidence</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <span class="api-state" data-api-state="checking">Checking API</span>
+  </div>
+</header>
+  <main id="main"><header class="page-hero shell">
+          <p class="eyebrow"><span class="signal-dot"></span>Project catalog</p>
+          <h1>Work you can inspect,<br><span class="muted">not just a list of claims.</span></h1>
+          <p class="lede">Each record states its evidence grade and claim status. Open one to see the problem, approach, architecture, and what the record does or does not verify.</p>
+        </header>
+        <section class="shell catalog" aria-labelledby="catalog-heading">
+          <h2 id="catalog-heading" class="sr-only">All projects</h2>
+          <div class="filter-bar">
+            <label class="field"><span class="sr-only">Search projects</span><input id="project-search" type="search" placeholder="Search projects, technologies, or periods" autocomplete="off"></label>
+            <label class="field field--select"><span class="sr-only">Filter by technology</span><select id="project-tech"><option value="">All technologies</option><option value="ai search">AI Search</option><option value="aws sagemaker">AWS SageMaker</option><option value="bm25">BM25</option><option value="docker">Docker</option><option value="fastapi">FastAPI</option><option value="feature engineering">feature engineering</option><option value="hugging face">Hugging Face</option><option value="ir evaluation">IR evaluation</option><option value="ir metrics">IR metrics</option><option value="jsonl">JSONL</option><option value="lightgbm">LightGBM</option><option value="llama-family models">Llama-family models</option><option value="llm classification">LLM classification</option><option value="llm inference">LLM inference</option><option value="llm prompting">LLM prompting</option><option value="llm relevance judgments">LLM relevance judgments</option><option value="llm-based retrieval">LLM-based retrieval</option><option value="nlp">NLP</option><option value="pandas">Pandas</option><option value="platform record apis">platform record APIs</option><option value="prompt engineering">prompt engineering</option><option value="python">Python</option><option value="pytorch">PyTorch</option><option value="ranking functions">ranking functions</option><option value="rrf">RRF</option><option value="sagemaker jumpstart">SageMaker JumpStart</option><option value="scikit-learn">scikit-learn</option><option value="search telemetry">search telemetry</option><option value="semantic search">semantic search</option><option value="textual similarity">textual similarity</option></select></label>
+            <label class="field field--select"><span class="sr-only">Filter by evidence grade</span><select id="project-grade"><option value="">All evidence grades</option><option>production</option><option>experiment</option><option>reference</option></select></label>
+            <p class="result-count" id="project-count" aria-live="polite">11 records</p>
+          </div>
+          <div id="project-grid" class="project-grid"><article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|llm prompting|nlp">
+  <a class="project-card__link" href="../projects/query-rewrite.html">
+    <div class="project-card__meta">
+      <span>2024</span>
+      <span>project</span>
+    </div>
+    <h3>Conversational Query Rewrite</h3>
+    <p>A production search project on converting conversational user messages into standalone search queries, so that a follow-up message retrieves the right documents without the user restating context.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">LLM prompting</li><li class="tech">NLP</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|scikit-learn|pytorch|lightgbm|bm25">
+  <a class="project-card__link" href="../projects/neural-reranking.html">
+    <div class="project-card__meta">
+      <span>2023 – 2024</span>
+      <span>project</span>
+    </div>
+    <h3>Learning-to-Rank and Pairwise Neural Search Re-ranking</h3>
+    <p>The ranking-model thread of the search work: from an initial SVM ranker to gradient-boosted and pairwise neural models.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">scikit-learn</li><li class="tech">PyTorch</li><li class="tech">LightGBM</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="prototype" data-status="user_provided" data-tech="python|fastapi|docker|aws sagemaker|sagemaker jumpstart|hugging face">
+  <a class="project-card__link" href="../projects/llm-model-serving.html">
+    <div class="project-card__meta">
+      <span>2023</span>
+      <span>project</span>
+    </div>
+    <h3>LLM Model Serving on FastAPI and SageMaker</h3>
+    <p>Infrastructure built so that search experiments could call language models through a uniform interface instead of bespoke scripts.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">FastAPI</li><li class="tech">Docker</li><li class="tech">AWS SageMaker</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--neutral">prototype</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|llama-family models|jsonl|prompt engineering|pandas">
+  <a class="project-card__link" href="../projects/llm-relevance-labeling.html">
+    <div class="project-card__meta">
+      <span>2023 – 2025</span>
+      <span>project</span>
+    </div>
+    <h3>LLM-Based Search Relevance Labeling and Evaluation</h3>
+    <p>Using language models to produce relevance judgments at a scale manual labeling cannot reach, and checking whether those judgments can be trusted.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">Llama-family models</li><li class="tech">JSONL</li><li class="tech">prompt engineering</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|llm relevance judgments|ir metrics">
+  <a class="project-card__link" href="../projects/multi-source-search-evaluation.html">
+    <div class="project-card__meta">
+      <span>2026</span>
+      <span>project</span>
+    </div>
+    <h3>Multi-Source AI Search Evaluation</h3>
+    <p>Evaluating an AI search product whose results come from several different source types rather than a single document index.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">LLM relevance judgments</li><li class="tech">IR metrics</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="ai search|llm-based retrieval|python">
+  <a class="project-card__link" href="../projects/now-assist-search.html">
+    <div class="project-card__meta">
+      <span>2024 – 2026</span>
+      <span>project</span>
+    </div>
+    <h3>Now Assist for Search — Associated Work</h3>
+    <p>The product surface that much of the search and retrieval work is associated with, per Rusty&#x27;s own description.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">AI Search</li><li class="tech">LLM-based retrieval</li><li class="tech">Python</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="needs_evidence" data-tech="python|ranking functions|feature engineering|ir evaluation">
+  <a class="project-card__link" href="../projects/popularity-reranking.html">
+    <div class="project-card__meta">
+      <span>Late 2025 – 2026</span>
+      <span>project</span>
+    </div>
+    <h3>Popularity and Freshness Search Re-ranking</h3>
+    <p>Boosting useful, frequently used content in search results without suppressing new or rarely viewed content. This is the project most directly tied to the included paper.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">ranking functions</li><li class="tech">feature engineering</li><li class="tech">IR evaluation</li></ul>
+    <div class="badge-row"><span class="badge badge--needs">needs evidence</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|platform record apis|search telemetry">
+  <a class="project-card__link" href="../projects/search-signal-mining.html">
+    <div class="project-card__meta">
+      <span>2026</span>
+      <span>project</span>
+    </div>
+    <h3>Query-Document Signal Mining and Suggested Utterances</h3>
+    <p>Finding repeatedly occurring query-document relationships in search telemetry and turning them into reusable search signals.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">platform record APIs</li><li class="tech">search telemetry</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|bm25|semantic search|rrf">
+  <a class="project-card__link" href="../projects/rrf-hybrid-search.html">
+    <div class="project-card__meta">
+      <span>2025</span>
+      <span>project</span>
+    </div>
+    <h3>RRF and Hybrid Search Result Reordering</h3>
+    <p>Combining lexical and semantic retrieval rankings with Reciprocal Rank Fusion, and measuring whether the combination beats either signal alone.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">BM25</li><li class="tech">semantic search</li><li class="tech">RRF</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="production" data-status="user_provided" data-tech="python|search telemetry|textual similarity|llm classification">
+  <a class="project-card__link" href="../projects/query-reformulation-mining.html">
+    <div class="project-card__meta">
+      <span>2026</span>
+      <span>project</span>
+    </div>
+    <h3>Search Query Reformulation Mining and Detection</h3>
+    <p>Deriving how real users reformulate their searches from search telemetry, instead of guessing at rewrite patterns from synthetic examples.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">search telemetry</li><li class="tech">textual similarity</li><li class="tech">LLM classification</li></ul>
+    <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--production">production</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article>
+<article class="project-card" data-grade="experiment" data-status="needs_evidence" data-tech="python|llm inference|docker|aws sagemaker">
+  <a class="project-card__link" href="../projects/sliding-window-reranker.html">
+    <div class="project-card__meta">
+      <span>2023 – 2024</span>
+      <span>project</span>
+    </div>
+    <h3>Sliding-Window LLM Reranker (arXiv:2304.09542)</h3>
+    <p>An implementation of the sliding-window rank-list approach from arXiv:2304.09542, built to test whether LLM-based listwise reranking was practical inside an existing search stack.</p>
+    <ul class="tech-list tech-list--compact" aria-label="Technologies"><li class="tech">Python</li><li class="tech">LLM inference</li><li class="tech">Docker</li><li class="tech">AWS SageMaker</li></ul>
+    <div class="badge-row"><span class="badge badge--needs">needs evidence</span><span class="badge badge--experiment">experiment</span></div>
+    <span class="text-link">Open project record <span aria-hidden="true">→</span></span>
+  </a>
+</article></div>
+          <p class="empty-state" id="project-empty" hidden>No project records match those filters.</p>
+        </section>
+        <script src="../assets/projects.js" defer></script></main>
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="../projects/index.html">Projects</a><a href="../evidence.html">Evidence</a><a href="../about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>

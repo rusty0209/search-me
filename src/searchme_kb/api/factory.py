@@ -10,6 +10,7 @@ import secrets
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
 from ..agent import InvestigationAgent
@@ -63,6 +64,14 @@ def create_app(
         version="0.1.0",
         description="Evidence-first hybrid retrieval and grounded answer generation.",
     )
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(settings.cors_origins),
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["Content-Type"],
+            max_age=600,
+        )
     app.state.service = service
     agent = InvestigationAgent(service)
     app.state.agent = agent

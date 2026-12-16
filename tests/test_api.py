@@ -269,3 +269,25 @@ def test_ingest_endpoint_requires_token_and_adds_documents(api, tmp_path):
         client.post("/api/ingest", json={}, headers={"X-Ingest-Token": "secret"}).status_code
         == 200
     )
+
+
+def test_cors_allows_configured_frontend_origin(tmp_path, settings, store):
+    from dataclasses import replace
+
+    root = make_root(tmp_path)
+    llm = ScriptedLLM()
+    service = build_service(settings, store, root, llm)
+    app = create_app(
+        settings=replace(settings, cors_origins=("https://rusty0209.github.io",)),
+        service=service,
+    )
+    client = TestClient(app)
+    response = client.options(
+        "/api/search",
+        headers={
+            "Origin": "https://rusty0209.github.io",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "https://rusty0209.github.io"

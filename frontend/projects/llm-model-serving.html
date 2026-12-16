@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Model Serving on FastAPI and SageMaker · Search Me</title>
+  <meta name="description" content="Infrastructure built so that search experiments could call language models through a uniform interface instead of bespoke scripts.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://rusty0209.github.io/search-me/projects/llm-model-serving.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Search Me">
+  <meta property="og:title" content="LLM Model Serving on FastAPI and SageMaker · Search Me">
+  <meta property="og:description" content="Infrastructure built so that search experiments could call language models through a uniform interface instead of bespoke scripts.">
+  <meta property="og:url" content="https://rusty0209.github.io/search-me/projects/llm-model-serving.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/config.js" defer></script>
+  <script src="../assets/data.js" defer></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="page-project">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Primary">
+      <a href="../search.html">Search</a>
+      <a href="../ask.html">Ask</a>
+      <a href="../projects/index.html" aria-current="page">Projects</a>
+      <a href="../evidence.html">Evidence</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <span class="api-state" data-api-state="checking">Checking API</span>
+  </div>
+</header>
+  <main id="main"><article class="project-detail">
+          <header class="project-hero shell">
+            <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../projects/index.html">Projects</a><span aria-hidden="true">/</span><span>LLM Model Serving on FastAPI and SageMaker</span></nav>
+            <div class="project-hero__grid">
+              <div>
+                <p class="eyebrow"><span class="signal-dot"></span>Project record · 2023</p>
+                <h1>LLM Model Serving on FastAPI and SageMaker</h1>
+                <p class="lede">Infrastructure built so that search experiments could call language models through a uniform interface instead of bespoke scripts.</p>
+                <div class="badge-row"><span class="badge badge--provided">user provided</span><span class="badge badge--neutral">prototype</span><span class="badge badge--neutral">project</span></div>
+              </div>
+              <aside class="project-facts" aria-label="Project facts">
+                <div><span class="fact-label">Claim status</span><strong>user provided</strong></div>
+                <div><span class="fact-label">Evidence grade</span><strong>prototype</strong></div>
+                <div><span class="fact-label">Last updated</span><strong>2026-12-16</strong></div>
+                <div><span class="fact-label">Public source</span><strong>knowledge/projects/llm-model-serving.md</strong></div>
+              </aside>
+            </div>
+          </header>
+
+          <div class="shell project-layout">
+            <div class="project-main">
+              <section class="record-panel" aria-labelledby="problem-panel">
+  <div class="record-panel__head"><h2 class="eyebrow" id="problem-panel">Problem</h2><span class="record-panel__rule"></span></div>
+  <div class="prose"><p class="record-empty">No separate problem statement is recorded in this public source.</p></div>
+</section>
+              <section class="record-panel" aria-labelledby="approach-panel">
+  <div class="record-panel__head"><h2 class="eyebrow" id="approach-panel">Approach</h2><span class="record-panel__rule"></span></div>
+  <div class="prose"><ul><li>A FastAPI REST interface for NLP and LLM inference, containerized with Docker and documented through Swagger/OpenAPI.</li><li>Deployment and invocation of large models through AWS SageMaker and JumpStart, including Llama 2 70B, Falcon 180B and Mistral-family models.</li><li>Investigation of GPU and memory requirements, endpoint configuration and request payloads.</li><li>Integration with an internal AI toolkit and downstream inference workflows.</li></ul></div>
+</section>
+              <section class="record-panel" aria-labelledby="architecture-panel">
+  <div class="record-panel__head"><h2 class="eyebrow" id="architecture-panel">Architecture</h2><span class="record-panel__rule"></span></div>
+  <div class="prose"><p class="record-empty">No architecture section is recorded in this document.</p></div>
+</section>
+              <section class="record-panel" aria-labelledby="outcomes-heading">
+                <div class="record-panel__head"><h2 class="eyebrow" id="outcomes-heading">Verified outcomes</h2><span class="record-panel__rule"></span></div>
+                <div class="prose">
+                  <p class="outcome-callout">No independently verified outcome metrics are recorded. The claims in this source are user-provided.</p>
+                  <p>Résumé language calls this a FastAPI endpoint serving multiple LLMs via Docker on SageMaker JumpStart. Nothing supplied documents production traffic, SLA or cost characteristics, so this is classified as a prototype/service used for experimentation rather than a production serving platform.</p>
+                </div>
+              </section>
+
+              <section class="record-panel" aria-labelledby="complete-record-heading">
+                <div class="record-panel__head"><h2 class="eyebrow" id="complete-record-heading">Complete public record</h2><span class="record-panel__rule"></span></div>
+                <div><section class="record-section"><h2 id="evidence-status">Evidence status</h2><div class="prose"><p>User-provided résumé and timeline content. No load tests, latency measurements or deployment manifests were supplied.</p></div></section></div>
+              </section>
+            </div>
+
+            <aside class="project-aside">
+              <section class="aside-card" aria-labelledby="tech-heading">
+                <h2 id="tech-heading">Technologies</h2>
+                <ul class="tech-list"><li class="tech">Python</li><li class="tech">FastAPI</li><li class="tech">Docker</li><li class="tech">AWS SageMaker</li><li class="tech">SageMaker JumpStart</li><li class="tech">Hugging Face</li></ul>
+              </section>
+              <section class="aside-card" aria-labelledby="links-heading">
+                <h2 id="links-heading">Public links</h2>
+                <ul class="link-list"><li class="muted">No public repository or external link is recorded in this document.</li></ul>
+              </section>
+              <section class="aside-card" aria-labelledby="related-heading">
+                <h2 id="related-heading">Related evidence</h2>
+                <ul class="link-list"><li class="muted">No related public records are listed.</li></ul>
+              </section>
+              <p class="aside-note">This page is generated from a public knowledge record. It does not add outcomes, repository links, or production claims that the record does not contain.</p>
+            </aside>
+          </div>
+        </article>
+        <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LLM Model Serving on FastAPI and SageMaker", "description": "Infrastructure built so that search experiments could call language models through a uniform interface instead of bespoke scripts.", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Rusty Parker"}, "keywords": ["Python", "FastAPI", "Docker", "AWS SageMaker", "SageMaker JumpStart", "Hugging Face"], "url": "https://rusty0209.github.io/search-me/projects/llm-model-serving.html"}</script></main>
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="../projects/index.html">Projects</a><a href="../evidence.html">Evidence</a><a href="../about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>

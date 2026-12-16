@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technical evidence · Search Me</title>
+  <meta name="description" content="Search Rusty Parker's public technical evidence by languages, frameworks, ML and LLM work, retrieval and evaluation experience, and evidence grade.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Technical evidence · Search Me">
+  <meta property="og:description" content="A searchable catalog of public technical records with claim status and evidence grade labels.">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script src="assets/evidence.js" defer></script>
+</head>
+<body class="page-evidence">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="search.html">Search</a><a href="ask.html">Ask</a><a href="projects/index.html">Projects</a><a href="evidence.html" aria-current="page">Evidence</a><a href="about.html">About</a>
+      </nav>
+      <span class="api-state" data-api-state="checking">Checking API</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-hero shell">
+      <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>Technical evidence catalog</p>
+      <h1>Skills are claims.<br><span class="muted">Records are inspectable.</span></h1>
+      <p class="lede">Filter public records by capability lens, record type, and evidence grade. Every card can expand into the source record instead of stopping at a skills list.</p>
+    </header>
+
+    <section class="shell" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading" class="sr-only">Public technical records</h2>
+      <div class="evidence-lenses" role="group" aria-label="Capability lenses">
+        <button class="lens" type="button" data-lens="all" aria-pressed="true">All evidence</button>
+        <button class="lens" type="button" data-lens="languages" aria-pressed="false">Programming languages</button>
+        <button class="lens" type="button" data-lens="frameworks" aria-pressed="false">Frameworks &amp; libraries</button>
+        <button class="lens" type="button" data-lens="ml" aria-pressed="false">ML &amp; LLM experience</button>
+        <button class="lens" type="button" data-lens="retrieval" aria-pressed="false">Retrieval &amp; evaluation</button>
+      </div>
+      <p class="lens-note">Lenses match record titles, tags, technologies, and summaries. They are browsing aids, not a hand-verified skills taxonomy. Production, experiment, reference, coursework, and personal labels stay on each record.</p>
+
+      <div class="evidence-toolbar">
+        <label class="field"><span class="field-label">Search records</span><input id="evidence-search" type="search" placeholder="Search technologies, projects, or claims" autocomplete="off"></label>
+        <label class="field"><span class="field-label">Evidence grade</span><select id="evidence-grade"><option value="">All grades</option></select></label>
+        <label class="field"><span class="field-label">Record type</span><select id="evidence-type"><option value="">All types</option></select></label>
+        <p class="evidence-count" id="evidence-count" aria-live="polite">Loading records</p>
+      </div>
+      <div class="doc-mode" id="doc-mode" hidden></div>
+      <div class="evidence-list" id="evidence-list"></div>
+      <p class="evidence-empty" id="evidence-empty" hidden>No public records match those filters.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>

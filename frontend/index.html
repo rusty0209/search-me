@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search Me · Investigate Rusty Parker's engineering record</title>
+  <meta name="description" content="Search and inspect Rusty Parker's public engineering record: projects, search relevance work, evidence grades, claim statuses, and known gaps.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Search Me">
+  <meta property="og:title" content="Search Me · Investigate the work behind the claims">
+  <meta property="og:description" content="An evidence-first search interface over Rusty Parker's public project and engineering records.">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script src="assets/home.js" defer></script>
+</head>
+<body class="page-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="search.html">Search</a>
+        <a href="ask.html">Ask</a>
+        <a href="projects/index.html">Projects</a>
+        <a href="evidence.html">Evidence</a>
+        <a href="about.html">About</a>
+      </nav>
+      <span class="api-state" data-api-state="checking">Checking API</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="home-hero shell">
+      <div class="hero-grid">
+        <div class="hero-copy rise">
+          <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>Evidence-first engineering record</p>
+          <h1 class="hero-title"><span>Investigate</span><span class="hero-title__muted">the work behind</span><span>the claims.</span></h1>
+          <p class="lede hero-lede">Search Me is a search and investigation interface over Rusty Parker's public engineering record. Results expose the source passage, the claim status, and the evidence grade — not just a polished summary.</p>
+          <div class="search-stage">
+            <form class="search-box" action="search.html" method="get" role="search">
+              <label class="sr-only" for="home-search">Search the public record</label>
+              <input id="home-search" name="q" type="search" placeholder="Search projects, technologies, or claims" autocomplete="off">
+              <button class="btn btn--accent" type="submit">Search evidence</button>
+            </form>
+            <div class="search-secondary"><a href="ask.html">Ask an investigative question instead</a><span aria-hidden="true">·</span><span>No account. No testimonials. Source records included.</span></div>
+            <div class="suggestions" aria-label="Suggested searches">
+              <button class="suggestion" type="button" data-suggest="query rewriting">query rewriting</button>
+              <button class="suggestion" type="button" data-suggest="hybrid retrieval">hybrid retrieval</button>
+              <button class="suggestion" type="button" data-suggest="LLM relevance labeling">LLM relevance labeling</button>
+              <button class="suggestion" type="button" data-suggest="claims lacking evidence">claims lacking evidence</button>
+            </div>
+          </div>
+        </div>
+        <aside class="hero-aside rise" aria-label="What is in the record">
+          <div class="index-card">
+            <div class="index-card__head"><span>Static public export</span><span>Live API optional</span></div>
+            <div class="index-row"><span>Public records</span><strong id="stat-documents">—</strong></div>
+            <div class="index-row"><span>Project records</span><strong id="stat-projects">—</strong></div>
+            <div class="index-row"><span>Binary source artifacts</span><strong id="stat-artifacts">—</strong></div>
+            <p class="index-note">Counts are read from this site's generated public corpus. They are not traffic, impact, or performance metrics.</p>
+          </div>
+          <nav class="index-links" aria-label="Ways to investigate">
+            <a href="search.html"><span>Ranked evidence search</span><span aria-hidden="true">→</span></a>
+            <a href="ask.html"><span>Ask with a research trace</span><span aria-hidden="true">→</span></a>
+            <a href="evidence.html"><span>Browse technical evidence</span><span aria-hidden="true">→</span></a>
+            <a href="about.html#gaps"><span>Read the known gaps</span><span aria-hidden="true">→</span></a>
+          </nav>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="featured-heading">
+      <div class="section-head">
+        <div><p class="eyebrow">Selected records</p><h2 id="featured-heading">Featured projects</h2><p>Open a project record to see what the public source says, what it does not verify, and where the remaining evidence stops.</p></div>
+        <a class="text-link" href="projects/index.html">All projects <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="project-grid project-grid--featured" id="featured-projects" aria-live="polite"></div>
+      <noscript><p class="muted">The generated project cards need JavaScript. <a href="projects/index.html">Open the crawlable project catalog</a>.</p></noscript>
+    </section>
+
+    <section class="section shell" aria-labelledby="recent-heading">
+      <div class="section-head">
+        <div><p class="eyebrow">From the public corpus</p><h2 id="recent-heading">Recent technical work</h2><p>Project, evaluation, architecture, and technology records, ordered by the record's own update date.</p></div>
+        <a class="text-link" href="evidence.html">Search evidence <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="recent-list" id="recent-work" aria-live="polite"></div>
+    </section>
+
+    <section class="section shell" aria-labelledby="rules-heading">
+      <div class="section-head">
+        <div><p class="eyebrow">How to read this site</p><h2 id="rules-heading">Claims carry their own weather.</h2><p>Every record is labeled. A confident sentence and a verified sentence are not presented as the same thing.</p></div>
+      </div>
+      <div class="rules-grid">
+        <article class="rule-card"><span class="rule-card__num">01</span><h3>Claim status</h3><p>Verified, user-provided, or needs evidence. Most professional claims in this record come from supplied résumé and timeline material, not independent artifacts.</p></article>
+        <article class="rule-card"><span class="rule-card__num">02</span><h3>Evidence grade</h3><p>Production, experiment, reference, coursework, or personal context. The grade describes the kind of record; it is not a quality score.</p></article>
+        <article class="rule-card"><span class="rule-card__num">03</span><h3>Source passage</h3><p>Search and Ask link back to the passage and document they used. Missing details are marked as missing rather than reconstructed.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -88,6 +88,7 @@ class Settings:
 
     # API
     ingest_token: str = ""
+    cors_origins: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -133,4 +134,9 @@ class Settings:
             llm_temperature=_float("LLM_TEMPERATURE", 0.0),
             llm_max_tokens=_int("LLM_MAX_TOKENS", 700),
             ingest_token=os.environ.get("INGEST_TOKEN", ""),
+            cors_origins=tuple(
+                item.strip()
+                for item in os.environ.get("CORS_ORIGINS", "").split(",")
+                if item.strip()
+            ),
         )

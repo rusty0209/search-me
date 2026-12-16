@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search evidence · Search Me</title>
+  <meta name="description" content="Ranked search over Rusty Parker's public engineering record, with project, technology, and record-type filters plus source passages and scores.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Search evidence · Search Me">
+  <meta property="og:description" content="Ranked evidence search with project, technology, and record-type filters.">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script src="assets/search.js" defer></script>
+</head>
+<body class="page-search">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="search.html" aria-current="page">Search</a><a href="ask.html">Ask</a><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a>
+      </nav>
+      <span class="api-state" data-api-state="checking">Checking API</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="search-page-hero shell">
+      <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>Evidence search</p>
+      <h1>Find the passage.<br><span class="muted">Then judge the claim.</span></h1>
+      <p class="lede">Results link to public records and show their claim status. When the API is unavailable, a clearly labeled local keyword demo keeps the interface usable without pretending to reproduce backend ranking.</p>
+      <form id="search-form" class="search-box search-page-form" role="search">
+        <label class="sr-only" for="search-input">Search public records</label>
+        <input id="search-input" name="q" type="search" placeholder="Search retrieval, evaluation, LLM serving, query rewriting…" autocomplete="off">
+        <button class="btn btn--accent" type="submit">Search</button>
+      </form>
+    </header>
+
+    <div class="shell search-layout">
+      <aside class="filters" aria-label="Search filters">
+        <div class="filters__head">
+          <h2>Filters</h2>
+          <button class="btn btn--small filters-toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filter-body">Filters</button>
+        </div>
+        <div class="filters__body" id="filter-body">
+          <label class="field"><span class="field-label">Project</span><select id="filter-project"><option value="">All projects</option></select></label>
+          <label class="field"><span class="field-label">Technology</span><select id="filter-tech"><option value="">All technologies</option></select></label>
+          <label class="field"><span class="field-label">Experience type</span><select id="filter-type"><option value="">All record types</option></select></label>
+          <div class="filters__actions"><button class="btn btn--small" id="filter-reset" type="button">Reset</button></div>
+        </div>
+      </aside>
+
+      <section class="search-results" aria-labelledby="results-heading">
+        <div id="search-status" role="status" aria-live="polite"></div>
+        <div class="results-head"><h2 id="results-heading">Ranked evidence</h2><p class="results-meta" id="results-meta">Waiting for a query</p></div>
+        <div class="result-list" id="search-results" aria-live="polite"></div>
+        <div class="search-empty" id="search-empty" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>

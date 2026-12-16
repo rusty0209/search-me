@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popularity and Freshness Search Re-ranking · Search Me</title>
+  <meta name="description" content="Boosting useful, frequently used content in search results without suppressing new or rarely viewed content. This is the project most directly tied to the included paper.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://rusty0209.github.io/search-me/projects/popularity-reranking.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Search Me">
+  <meta property="og:title" content="Popularity and Freshness Search Re-ranking · Search Me">
+  <meta property="og:description" content="Boosting useful, frequently used content in search results without suppressing new or rarely viewed content. This is the project most directly tied to the included paper.">
+  <meta property="og:url" content="https://rusty0209.github.io/search-me/projects/popularity-reranking.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/config.js" defer></script>
+  <script src="../assets/data.js" defer></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="page-project">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Primary">
+      <a href="../search.html">Search</a>
+      <a href="../ask.html">Ask</a>
+      <a href="../projects/index.html" aria-current="page">Projects</a>
+      <a href="../evidence.html">Evidence</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <span class="api-state" data-api-state="checking">Checking API</span>
+  </div>
+</header>
+  <main id="main"><article class="project-detail">
+          <header class="project-hero shell">
+            <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../projects/index.html">Projects</a><span aria-hidden="true">/</span><span>Popularity and Freshness Search Re-ranking</span></nav>
+            <div class="project-hero__grid">
+              <div>
+                <p class="eyebrow"><span class="signal-dot"></span>Project record · Late 2025 – 2026</p>
+                <h1>Popularity and Freshness Search Re-ranking</h1>
+                <p class="lede">Boosting useful, frequently used content in search results without suppressing new or rarely viewed content. This is the project most directly tied to the included paper.</p>
+                <div class="badge-row"><span class="badge badge--needs">needs evidence</span><span class="badge badge--production">production</span><span class="badge badge--neutral">project</span></div>
+              </div>
+              <aside class="project-facts" aria-label="Project facts">
+                <div><span class="fact-label">Claim status</span><strong>needs evidence</strong></div>
+                <div><span class="fact-label">Evidence grade</span><strong>production</strong></div>
+                <div><span class="fact-label">Last updated</span><strong>2026-12-16</strong></div>
+                <div><span class="fact-label">Public source</span><strong>knowledge/projects/popularity-reranking.md</strong></div>
+              </aside>
+            </div>
+          </header>
+
+          <div class="shell project-layout">
+            <div class="project-main">
+              <section class="record-panel" aria-labelledby="problem-panel">
+  <div class="record-panel__head"><h2 class="eyebrow" id="problem-panel">Problem</h2><span class="record-panel__rule"></span></div>
+  <div class="prose"><p>Improve ranking for popular and relevant documents while leaving new or zero-view documents unharmed. A naive boost fails exactly here: popular documents win, and cold-start content disappears from the first page.</p></div>
+</section>
+              <section class="record-panel" aria-labelledby="approach-panel">
+          <div class="record-panel__head"><h2 class="eyebrow" id="approach-panel">Approach</h2><span class="record-panel__rule"></span></div>
+          <div class="prose"><ul><li>View counts</li><li>Use counts</li><li>Helpful-vote counts</li><li>Document creation timestamps</li><li>Document update timestamps</li></ul>
+<p>Signal field names as supplied by Rusty: <code>sys_view_count</code>, <code>use_count</code>, <code>helpful_count</code>, <code>sys_created_on</code>, <code>sys_updated_on</code>. These are field names only. No internal documentation, proprietary code or customer data is reproduced anywhere in this corpus.</p></div>
+        </section>
+              <section class="record-panel" aria-labelledby="architecture-panel">
+  <div class="record-panel__head"><h2 class="eyebrow" id="architecture-panel">Architecture</h2><span class="record-panel__rule"></span></div>
+  <div class="prose"><p class="record-empty">No architecture section is recorded in this document.</p></div>
+</section>
+              <section class="record-panel" aria-labelledby="outcomes-heading">
+                <div class="record-panel__head"><h2 class="eyebrow" id="outcomes-heading">Verified outcomes</h2><span class="record-panel__rule"></span></div>
+                <div class="prose">
+                  <p class="outcome-callout">No independently verified outcome metrics are recorded. The source is marked needs_evidence.</p>
+                  <p>The résumé's "improved recall by 10%" line refers to a popularity-signals boosting epic. That figure is not reproduced in the paper and no experiment artifact was supplied, so this document is marked <code>needs_evidence</code>. Treat the paper's own tables as the verifiable evidence, and treat the 10% figure as a claim requiring a supporting artifact.</p>
+                </div>
+              </section>
+
+              <section class="record-panel" aria-labelledby="complete-record-heading">
+                <div class="record-panel__head"><h2 class="eyebrow" id="complete-record-heading">Complete public record</h2><span class="record-panel__rule"></span></div>
+                <div><section class="record-section"><h2 id="work-described">Work described</h2><div class="prose"><ul><li>Designed popularity features and tested log-scaled view counts.</li><li>Added document-age normalization and freshness decay.</li><li>Experimented with popularity weights and maximum boost limits.</li><li>Tested zero-view and low-view documents as separate populations rather than reporting a single aggregate.</li><li>Compared baseline and boosted rankings, and investigated cold-start behaviour.</li><li>Used controlled, synthetic popularity distributions to isolate ranking effects.</li></ul></div></section><section class="record-section"><h2 id="what-the-paper-adds">What the paper adds</h2><div class="prose"><p>The included paper, <code>source.popularity-rrf-paper</code>, formalizes the approach as popularity-aware Reciprocal Rank Fusion and reports six structured experiments with Recall@K. Read the paper itself for its tables; this document does not restate its numbers.</p>
+<p>Its results are not uniformly positive: at least one configuration improves recall for non-zero-view documents while reducing it for zero-view documents. That trade-off is the central finding to discuss, not a footnote.</p></div></section></div>
+              </section>
+            </div>
+
+            <aside class="project-aside">
+              <section class="aside-card" aria-labelledby="tech-heading">
+                <h2 id="tech-heading">Technologies</h2>
+                <ul class="tech-list"><li class="tech">Python</li><li class="tech">ranking functions</li><li class="tech">feature engineering</li><li class="tech">IR evaluation</li></ul>
+              </section>
+              <section class="aside-card" aria-labelledby="links-heading">
+                <h2 id="links-heading">Public links</h2>
+                <ul class="link-list"><li class="muted">No public repository or external link is recorded in this document.</li></ul>
+              </section>
+              <section class="aside-card" aria-labelledby="related-heading">
+                <h2 id="related-heading">Related evidence</h2>
+                <ul class="link-list"><li><a href="../evidence.html?doc=source.popularity-rrf-paper">Improving Search Ranking with Popularity-Aware Reciprocal Rank Fusion</a></li><li><a href="../evidence.html?doc=experience.service-now-ml-engineer">ServiceNow — Machine Learning Engineer</a></li></ul>
+              </section>
+              <p class="aside-note">This page is generated from a public knowledge record. It does not add outcomes, repository links, or production claims that the record does not contain.</p>
+            </aside>
+          </div>
+        </article>
+        <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Popularity and Freshness Search Re-ranking", "description": "Boosting useful, frequently used content in search results without suppressing new or rarely viewed content. This is the project most directly tied to the included paper.", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Rusty Parker"}, "keywords": ["Python", "ranking functions", "feature engineering", "IR evaluation"], "url": "https://rusty0209.github.io/search-me/projects/popularity-reranking.html"}</script></main>
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="../projects/index.html">Projects</a><a href="../evidence.html">Evidence</a><a href="../about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>

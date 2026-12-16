@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://rusty0209.github.io/search-me/</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/search.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/ask.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/evidence.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/about.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/query-rewrite.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/neural-reranking.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/llm-model-serving.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/llm-relevance-labeling.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/multi-source-search-evaluation.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/now-assist-search.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/popularity-reranking.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/search-signal-mining.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/rrf-hybrid-search.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/query-reformulation-mining.html</loc></url>
+  <url><loc>https://rusty0209.github.io/search-me/projects/sliding-window-reranker.html</loc></url>
+</urlset>

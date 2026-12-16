@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask the record · Search Me</title>
+  <meta name="description" content="Ask an investigative question about Rusty Parker's public engineering record. Responses include citations, source passages, evidence sufficiency, and a research trace.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101110">
+  <link rel="icon" href="data:,">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ask the record · Search Me">
+  <meta property="og:description" content="Conversational evidence investigation with citations and an inspectable research trace.">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/config.js" defer></script>
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script src="assets/ask.js" defer></script>
+</head>
+<body class="page-ask">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="Search Me home"><span class="brand-mark" aria-hidden="true"></span><span>Search Me</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="search.html">Search</a><a href="ask.html" aria-current="page">Ask</a><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a>
+      </nav>
+      <span class="api-state" data-api-state="checking">Checking API</span>
+    </div>
+  </header>
+
+  <main id="main" class="ask-page shell">
+    <header class="ask-intro">
+      <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>Evidence investigation</p>
+      <h1>Ask the record.<br><span class="muted">Inspect the working.</span></h1>
+      <p class="lede">Each answer is paired with inline citations, expandable source passages, an evidence sufficiency indicator, and the workflow's research trace. Unsupported questions should end in an explicit gap, not a confident guess.</p>
+    </header>
+
+    <div class="ask-layout">
+      <div class="ask-main">
+        <form id="ask-form" class="ask-composer">
+          <label class="sr-only" for="ask-question">Ask a question about the public record</label>
+          <textarea id="ask-question" placeholder="e.g. Where is production retrieval work documented, and which claims lack artifacts?" maxlength="2000" required></textarea>
+          <div class="ask-composer__foot"><span class="ask-composer__note">Each investigation is independent; prior turns are not sent as context.</span><button class="btn btn--accent" id="ask-submit" type="submit">Investigate</button></div>
+        </form>
+        <div class="ask-suggestions" aria-label="Suggested investigations">
+          <button class="suggestion" type="button" data-question="Which claims in this record lack evidence artifacts?">Which claims lack evidence?</button>
+          <button class="suggestion" type="button" data-question="What retrieval and evaluation work is documented, and how is it classified?">Retrieval and evaluation work</button>
+          <button class="suggestion" type="button" data-question="What does the public record support about LLM serving and agentic systems?">LLM serving vs. agentic systems</button>
+          <button class="suggestion" type="button" data-question="Where is production search experience documented, and what remains unverified?">Production search, verified?</button>
+        </div>
+
+        <div class="conversation" id="conversation" role="log" aria-live="polite" aria-relevant="additions">
+          <div id="ask-initial" class="status-banner"><div><strong>No investigation yet.</strong> Ask a specific question, or start with one of the prompts above. The live mode uses the FastAPI investigation workflow; if it is unreachable, the page switches to a clearly labeled local evidence demo.</div></div>
+        </div>
+      </div>
+
+      <aside class="ask-aside" aria-label="How answers are produced">
+        <h2>What you get</h2>
+        <p>Inline citation markers, expandable passages, a status for evidence sufficiency, the selected and rejected evidence, and a trace of the retrieval rounds.</p>
+        <div class="rule"></div>
+        <h2>What this is not</h2>
+        <p>The status is not a truth score. Cross-checks compare provenance and lexical support; they do not verify reality or entailment.</p>
+        <p>The backend returns a complete response when ready. This page does not claim token streaming because the API does not stream answers.</p>
+        <div class="rule"></div>
+        <h2>Independent turns</h2>
+        <p>The interface keeps earlier turns visible, but each question is sent as a fresh investigation. It does not pretend to remember conversational context.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>
+      <nav aria-label="Footer"><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="https://github.com/rusty0209" rel="noopener noreferrer">GitHub</a></nav>
+      <p class="footer-note">Project records state their evidence status. Missing details are marked, not filled in.</p>
+    </div>
+  </footer>
+</body>
+</html>
