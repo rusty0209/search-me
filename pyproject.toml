@@ -1,7 +1,7 @@
 [project]
 name = "searchme-kb"
 version = "0.1.0"
-description = "Search Me knowledge base ingestion: load, normalize, chunk, embed, index into Qdrant."
+description = "Search Me: ingestion, hybrid retrieval and grounded answer generation."
 requires-python = ">=3.10"
 dependencies = [
   "PyYAML>=6.0",
@@ -11,7 +11,8 @@ dependencies = [
 [project.optional-dependencies]
 qdrant = ["qdrant-client>=1.9"]
 embeddings = ["sentence-transformers>=3.0"]
-dev = ["pytest>=8.0"]
+api = ["fastapi>=0.110", "pydantic>=2.5", "uvicorn[standard]>=0.29"]
+dev = ["pytest>=8.0", "httpx>=0.27", "fastapi>=0.110", "pydantic>=2.5"]
 
 [project.scripts]
 searchme-kb = "searchme_kb.cli:main"

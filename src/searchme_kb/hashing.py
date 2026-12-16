@@ -7,6 +7,10 @@ import json
 
 from .models import DocumentMeta, SourceUnit
 
+# Bumped when the payload contract changes so existing vectors are re-indexed instead
+# of serving stale payload fields. Version 2 added urls, derived_from and related_docs.
+PAYLOAD_SCHEMA_VERSION = "2"
+
 # Fields that change the payload or the meaning of the document. A change here must
 # re-index the document even when the text is untouched.
 _FINGERPRINT_FIELDS = (
@@ -43,4 +47,5 @@ def fingerprint(meta: DocumentMeta, units: list[SourceUnit]) -> str:
     payload = {field: getattr(meta, field) for field in _FINGERPRINT_FIELDS}
     blob = json.dumps(payload, sort_keys=True, default=str)
     joined = "\n\n".join(unit.text for unit in units)
-    return hashlib.sha256(f"{blob}\n--\n{joined}".encode("utf-8")).hexdigest()
+    key = f"payload-schema:{PAYLOAD_SCHEMA_VERSION}\n{blob}\n--\n{joined}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()

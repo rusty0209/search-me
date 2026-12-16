@@ -74,6 +74,9 @@ class DocumentMeta:
             "updated_at": self.updated_at,
             "source_path": self.source_path,
             "attribution_origin": self.origin,
+            "derived_from": list(self.derived_from),
+            "urls": list(self.urls),
+            "related_docs": list(self.related_docs),
             "period": self.period,
             "technologies": list(self.technologies),
             "tags": list(self.tags),
@@ -121,6 +124,15 @@ class Chunk:
 class VectorPoint:
     id: str
     vector: list[float]
+    payload: dict[str, Any]
+
+
+@dataclass
+class SearchHit:
+    """A vector-store hit. Payload carries the chunk text and metadata."""
+
+    id: str
+    score: float
     payload: dict[str, Any]
 
 

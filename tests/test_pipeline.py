@@ -172,6 +172,25 @@ def test_private_documents_can_be_skipped(knowledge_dir, settings, store, ledger
     assert any(d["status"] == "skipped_private" for d in result.documents)
 
 
+def test_public_only_prune_does_not_delete_private_documents(
+    knowledge_dir, settings, store, ledger
+):
+    write_doc(knowledge_dir, "a.md", BODY_A, doc_id="doc.a")
+    write_doc(knowledge_dir, "b.md", BODY_B, doc_id="doc.b")
+    raw = (knowledge_dir / "b.md").read_text(encoding="utf-8").replace(
+        "visibility: public", "visibility: private"
+    )
+    (knowledge_dir / "b.md").write_text(raw, encoding="utf-8")
+    run(knowledge_dir, settings, store, ledger)
+
+    result = run(knowledge_dir, settings, store, ledger, include_private=False, prune=True)
+
+    assert store.doc_ids() == {"doc.a", "doc.b"}
+    assert ledger.get("doc.b") is not None
+    assert ledger.get("doc.b").status == "indexed"
+    assert not any(d["status"] == "deleted" for d in result.documents)
+
+
 def test_validate_reports_structure_without_writing(knowledge_dir, settings, store, ledger):
     write_doc(knowledge_dir, "a.md", BODY_A, doc_id="doc.a", doc_type="project")
     write_doc(knowledge_dir, "b.md", BODY_A, doc_id="doc.b", doc_type="project")

@@ -1,14 +1,15 @@
-# Search Me — knowledge base and ingestion
+# Search Me — knowledge base, hybrid retrieval and grounded answers
 
-Implementation of the knowledge base for Search Me plus the ingestion pipeline that
-loads documents, normalizes and chunks them, generates embeddings, and stores vectors
-and metadata in Qdrant.
+Search Me is an evidence-first personal engineering knowledge base. It ingests typed
+Markdown/TXT/JSON/PDF documents, indexes chunk vectors in Qdrant, and answers questions
+through a hybrid retrieval and citation-checked generation pipeline.
 
-This repository currently contains **ingestion only**. Answer generation, retrieval
-fusion, reranking, the API and the web app are planned in later phases and are not
-implemented here.
+The ingestion engine, retrieval pipeline and HTTP API are implemented here. The web
+frontend lives outside this repository.
 
 ## What is implemented
+
+### Knowledge base and ingestion
 
 - Corpus of Markdown knowledge documents with typed metadata, unique document IDs,
   provenance, evidence grades and claim status (see `docs/content-guide.md`).
@@ -22,23 +23,60 @@ implemented here.
   re-indexed, removals are pruned, exact duplicates are detected and not indexed.
 - SQLite ledger recording the indexed state of every document and each run.
 - CLI: `validate`, `ingest`, `reindex`, `status`.
-- Tests covering loaders, normalization, chunking, dedupe, incremental updates,
-  deletion, metadata-only changes, failure isolation, and corpus governance.
+
+### Retrieval and answer generation
+
+- Query normalization and token extraction.
+- Dense retrieval through Qdrant and sparse retrieval through an in-process BM25 index.
+- Weighted reciprocal rank fusion of dense, sparse and optional rewrite result lists.
+- Optional LLM query rewriting, with non-fatal fallback to the original query.
+- Optional cross-encoder reranking of the fused candidate head.
+- Context selection with an approximate token budget, per-document cap and truncation.
+- OpenAI-compatible chat-completions client; credentials stay server-side.
+- Grounding guard: only sentences that cite a retrieved chunk are returned. Uncited,
+  invalidly cited or (optionally) weakly overlapping sentences are withheld.
+- Explicit insufficient-evidence answer when retrieval evidence is too weak or the
+  answer model reports that the context is insufficient.
+- Every answer response includes citations (empty when an answer is withheld or
+  insufficient), the retrieved passages, retrieval metadata, an evidence-sufficiency
+  assessment and model information.
+
+The stage-by-stage design and the reason each stage exists are in
+[`docs/retrieval-pipeline.md`](docs/retrieval-pipeline.md).
+
+## HTTP API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/search` | Hybrid retrieval only; ranked chunks with scores |
+| POST | `/api/ask` | Retrieve, ground, generate an answer with citations |
+| POST | `/api/ingest` | Re-run ingestion against the configured knowledge directory |
+| GET | `/api/sources` | Public indexed documents and section inventory |
+| GET | `/api/projects` | Public documents with `doc_type: project` |
+| GET | `/api/projects/{project_id}` | One project document plus its chunks |
+| GET | `/health` | Store, embedding, retrieval and model configuration status |
+
+`/api/ask` returns `answer`, `citations`, `retrieved_chunks`, `retrieval_metadata`,
+`evidence_sufficiency`, `model`, plus `status` and `grounding`. `/api/ingest` requires
+`X-Ingest-Token` when `INGEST_TOKEN` is set.
 
 ## Install
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-# for real indexing:
+pip install -e ".[dev,api]"
+# for real indexing and reranking:
 pip install -e ".[qdrant,embeddings]"
 ```
+
+Copy `.env.example` to `.env` and fill only what you need. Never put `LLM_API_KEY`,
+`QDRANT_API_KEY` or `INGEST_TOKEN` in frontend code.
 
 ## Commands
 
 ```bash
 # validate the corpus without touching any store
-PYTHONPATH=src python3 -m searchme_kb validate --knowledge knowledge
+PYTHONPATH=src python3 -m searchme_kb --knowledge knowledge --json validate
 
 # index into Qdrant (requires QDRANT_URL)
 PYTHONPATH=src python3 -m searchme_kb ingest --knowledge knowledge --prune
@@ -52,14 +90,47 @@ PYTHONPATH=src python3 -m searchme_kb reindex --knowledge knowledge
 # ledger and store counts
 PYTHONPATH=src python3 -m searchme_kb status
 
-# tests
+# API
+PYTHONPATH=src uvicorn searchme_kb.api.app:app --host 127.0.0.1 --port 8000
+
+# tests (unit + API integration)
 python3 -m pytest
 ```
 
-Global options: `--collection`, `--store {qdrant,memory}`, `--ledger PATH`, `--json`.
-`--strict` exits non-zero when any document fails to load or validate, or when duplicate documents exist (`ingest` reports duplicates as `duplicate` and keeps the smallest `doc_id` as canonical). `reindex` forces re-embedding of every current document and prunes removed ones.
+CLI global options: `--knowledge`, `--ledger PATH`, `--json`; ingest subcommands add
+`--collection`, `--store {qdrant,memory}`, `--dry-run`, `--prune`, `--public-only`.
+`--strict` exits non-zero when any document fails to load or validate. Exit codes:
+`0` success, `1` at least one document failed, `2` configuration error.
 
-Exit codes: `0` success, `1` at least one document failed, `2` configuration error.
+Example requests:
+
+```bash
+curl -s localhost:8000/api/search \
+  -H 'content-type: application/json' \
+  -d '{"query":"query rewrite evaluation","top_k":5,"filters":{"doc_types":["evaluation"]}}'
+
+curl -s localhost:8000/api/ask \
+  -H 'content-type: application/json' \
+  -d '{"query":"How was query rewrite evaluated?"}'
+
+curl -s -X POST localhost:8000/api/ingest \
+  -H 'content-type: application/json' -H "X-Ingest-Token: $INGEST_TOKEN" \
+  -d '{"prune":false}'
+```
+
+## Retrieval configuration
+
+All parameters are environment variables, documented with defaults in
+`docs/retrieval-pipeline.md` and `.env.example`. The most important:
+
+- `DENSE_LIMIT`, `SPARSE_LIMIT` — candidates per retriever per query.
+- `DENSE_WEIGHT`, `SPARSE_WEIGHT`, `RRF_K` — fusion behaviour.
+- `QUERY_REWRITE_ENABLED`, `QUERY_REWRITE_WEIGHT` — optional rewrite lists.
+- `RERANK_ENABLED`, `RERANK_MODEL`, `RERANK_CANDIDATES` — optional cross-encoder.
+- `CONTEXT_MAX_TOKENS`, `CONTEXT_MAX_CHUNKS`, `CONTEXT_PER_DOC_LIMIT` — prompt budget.
+- `MIN_TERM_COVERAGE`, `PARTIAL_TERM_COVERAGE` — sufficiency thresholds.
+- `MIN_CITATION_OVERLAP` — optional lexical support floor for cited sentences.
+- `ALLOW_PRIVATE_DOCUMENTS` — private documents are excluded by default.
 
 ## Layout
 
@@ -70,23 +141,38 @@ src/searchme_kb/
   normalize.py    text cleaning
   chunking.py     heading-aware and plain chunkers
   embeddings.py   hashing + sentence-transformers providers
-  store.py        VectorStore protocol, in-memory and Qdrant adapters
+  store.py        VectorStore protocol, in-memory and Qdrant adapters, search
   ledger.py       SQLite state for incremental ingestion
   pipeline.py     discovery, dedupe, diffing, indexing, pruning
   cli.py          validate / ingest / reindex / status
+  rag/            query text, BM25, fusion, rerank, context, LLM, grounding, service
+  api/            FastAPI request models, app factory, ASGI entry point
 knowledge/        the corpus (see docs/content-guide.md)
-docs/             content guide, provenance and exclusion decisions
+docs/             content guide, provenance, retrieval pipeline
+tests/            ingestion, retrieval unit tests and API integration tests
 ```
 
-## Design notes
+## Design notes and limits
 
-- **Dedupe is exact, by normalized text.** Two documents with identical text are
-  indexed once; the later one is recorded as `duplicate` with `duplicate_of`. Near
-  duplicates are not detected yet.
-- **Change detection uses a fingerprint, not just text.** Editing only frontmatter
-  (evidence grade, claim status, tags) re-indexes the document so payload metadata
-  cannot drift from the corpus.
+- **Dedupe is exact, by normalized text.** Near duplicates are not detected.
+- **Change detection uses a fingerprint over text and payload metadata.** The payload
+  schema version is part of the fingerprint, so a payload contract change re-indexes
+  existing vectors instead of serving stale fields.
 - **Chunk text is a slice of normalized text.** `chunk.text == unit_text[char_start:char_end]`
-  is a tested invariant, which is what makes server-side quote hydration possible later.
-- **The Qdrant adapter is not unit-tested here** because it needs a live server; it is
-  covered by an optional integration test that runs only when `QDRANT_URL` is set.
+  is a tested invariant.
+- **BM25 is in-process and rebuilt from chunk payloads.** That keeps the knowledge base
+  single-sourced but costs a payload scan per process and after ingestion. It is sized
+  for a personal corpus, not a large multi-tenant index.
+- **Qdrant is covered by an optional integration test only.** The default suite uses
+  the in-memory store; set `QDRANT_URL` to exercise the real adapter.
+- **The default embedder is not semantic.** `EMBEDDING_PROVIDER=hashing` exists so tests
+  and dry runs are offline. Real retrieval needs `sentence-transformers` or a hosted
+  embedding service with matching dimensions.
+- **Reranking is disabled by default.** Enabling it downloads a cross-encoder model; a
+  load failure is reported in `retrieval_metadata.errors` and fusion results are kept.
+- **Token counts are estimates**, based on characters per token, not a model tokenizer.
+- **Grounding is not entailment verification.** It verifies that cited chunk IDs were in
+  the context and can measure lexical overlap. A cited sentence can still misread its
+  source; citations make that auditable rather than impossible.
+- **No end-user authentication.** Only the ingest endpoint has an optional shared token.
+  Deploy behind an authenticated proxy if the knowledge base contains private material.

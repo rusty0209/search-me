@@ -265,7 +265,10 @@ def ingest(
         vanished = [
             record.doc_id
             for record in ledger.all().values()
-            if record.doc_id not in current_ids and record.status != "missing_from_source"
+            if record.doc_id not in current_ids
+            and record.status != "missing_from_source"
+            # A public-only run is not evidence that a private document vanished.
+            and (include_private or record.visibility != "private")
         ]
         vanished = sorted(vanished)
         if prune:

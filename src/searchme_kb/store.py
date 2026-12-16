@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from typing import Any, Protocol
 
 from .config import Settings
-from .models import VectorPoint
+from .models import SearchHit, VectorPoint
 
 _NAMESPACE = uuid.UUID("6f9619ff-8b86-d011-b42d-00c04fc964ff")
 
@@ -16,6 +17,37 @@ def point_id(chunk_id: str) -> str:
     return str(uuid.uuid5(_NAMESPACE, chunk_id))
 
 
+def matches_payload_filters(payload: dict[str, Any], filters: dict[str, list[str]] | None) -> bool:
+    """True when every requested field matches at least one requested value.
+
+    Lists are OR within a field and AND across fields. Array payload fields (tags,
+    technologies) match when any element matches, mirroring Qdrant ``MatchAny``.
+    """
+    if not filters:
+        return True
+    for field, values in filters.items():
+        if not values:
+            continue
+        actual = payload.get(field)
+        if isinstance(actual, (list, tuple, set)):
+            if not set(map(str, actual)) & set(map(str, values)):
+                return False
+        elif actual is None or str(actual) not in {str(value) for value in values}:
+            return False
+    return True
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    if len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot / (na * nb)
+
+
 class VectorStore(Protocol):
     def ensure(self, dim: int, model: str) -> None: ...
     def upsert(self, points: list[VectorPoint]) -> None: ...
@@ -23,6 +55,13 @@ class VectorStore(Protocol):
     def count(self) -> int: ...
     def doc_ids(self) -> set[str]: ...
     def reset(self) -> None: ...
+    def search(
+        self,
+        vector: list[float],
+        limit: int,
+        filters: dict[str, list[str]] | None = None,
+    ) -> list[SearchHit]: ...
+    def payloads(self) -> list[dict[str, Any]]: ...
 
 
 class InMemoryVectorStore:
@@ -52,6 +91,25 @@ class InMemoryVectorStore:
     def reset(self) -> None:
         self.points.clear()
 
+    def search(
+        self,
+        vector: list[float],
+        limit: int,
+        filters: dict[str, list[str]] | None = None,
+    ) -> list[SearchHit]:
+        hits: list[SearchHit] = []
+        for point in self.points.values():
+            if not matches_payload_filters(point.payload, filters):
+                continue
+            hits.append(
+                SearchHit(id=point.id, score=_cosine(vector, point.vector), payload=dict(point.payload))
+            )
+        hits.sort(key=lambda hit: (-hit.score, hit.id))
+        return hits[: max(0, limit)]
+
+    def payloads(self) -> list[dict[str, Any]]:
+        return [dict(point.payload) for point in self.points.values()]
+
 
 class QdrantVectorStore:
     """Qdrant adapter. The client is imported lazily so tests need no extra dependency."""
@@ -77,11 +135,20 @@ class QdrantVectorStore:
                 collection_name=self.collection,
                 vectors_config=qm.VectorParams(size=dim, distance=qm.Distance.COSINE),
             )
-        self._client.create_payload_index(
-            collection_name=self.collection,
-            field_name="doc_id",
-            field_schema=qm.PayloadSchemaType.KEYWORD,
-        )
+        for field in (
+            "doc_id",
+            "doc_type",
+            "evidence_grade",
+            "claim_status",
+            "visibility",
+            "tags",
+            "technologies",
+        ):
+            self._client.create_payload_index(
+                collection_name=self.collection,
+                field_name=field,
+                field_schema=qm.PayloadSchemaType.KEYWORD,
+            )
 
     def upsert(self, points: list[VectorPoint]) -> None:
         from qdrant_client import models as qm
@@ -113,6 +180,64 @@ class QdrantVectorStore:
         self._client.delete(
             collection_name=self.collection, points_selector=selector, wait=True
         )
+
+    def _filters(self, filters: dict[str, list[str]] | None) -> Any:
+        from qdrant_client import models as qm
+
+        if not filters:
+            return None
+        conditions = [
+            qm.FieldCondition(key=field, match=qm.MatchAny(any=[str(v) for v in values]))
+            for field, values in filters.items()
+            if values
+        ]
+        return qm.Filter(must=conditions) if conditions else None
+
+    def search(
+        self,
+        vector: list[float],
+        limit: int,
+        filters: dict[str, list[str]] | None = None,
+    ) -> list[SearchHit]:
+        query_filter = self._filters(filters)
+        if hasattr(self._client, "query_points"):
+            response = self._client.query_points(
+                collection_name=self.collection,
+                query=vector,
+                query_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+            )
+            points = response.points
+        else:  # pragma: no cover - older qdrant-client
+            points = self._client.search(
+                collection_name=self.collection,
+                query_vector=vector,
+                query_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+            )
+        return [
+            SearchHit(id=str(point.id), score=float(point.score), payload=dict(point.payload or {}))
+            for point in points
+        ]
+
+    def payloads(self) -> list[dict[str, Any]]:
+        records: list[dict[str, Any]] = []
+        offset = None
+        seen_offsets: set[str] = set()
+        while True:
+            page, offset = self._client.scroll(
+                collection_name=self.collection,
+                with_payload=True,
+                with_vectors=False,
+                limit=512,
+                offset=offset,
+            )
+            records.extend(dict(record.payload or {}) for record in page)
+            if offset is None or str(offset) in seen_offsets:
+                return records
+            seen_offsets.add(str(offset))
 
     def count(self) -> int:
         return int(self._client.count(collection_name=self.collection, exact=True).count)
