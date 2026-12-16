@@ -41,6 +41,22 @@ def _parser() -> argparse.ArgumentParser:
         help="baseline JSON path",
     )
     parser.add_argument(
+        "--embedding-provider",
+        default="hashing",
+        help="hashing (offline default) or sentence-transformers",
+    )
+    parser.add_argument(
+        "--embedding-model",
+        default="hashing-256",
+        help="for example all-MiniLM-L6-v2 when using sentence-transformers",
+    )
+    parser.add_argument(
+        "--reranker",
+        choices=["offline", "cross-encoder"],
+        default="offline",
+        help="offline lexical proxy (default) or the real cross-encoder",
+    )
+    parser.add_argument(
         "--update-baseline",
         action="store_true",
         help="replace the baseline with this run",
@@ -58,6 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     report = run_evaluation(
         dataset_path=args.dataset,
         knowledge_dir=args.knowledge,
+        embedding_provider=args.embedding_provider,
+        embedding_model=args.embedding_model,
+        reranker=args.reranker,
     )
 
     report_path = Path(args.report)
@@ -83,6 +102,16 @@ def main(argv: list[str] | None = None) -> int:
         )
     print(f"Markdown report: {report_path}")
     print(f"JSON report: {json_path}")
+
+    non_default = (
+        args.embedding_provider != "hashing" or args.reranker != "offline"
+    )
+    if non_default and (args.update_baseline or args.check_baseline):
+        print(
+            "The committed baseline is for the offline hashing configuration; "
+            "do not combine it with --embedding-provider or --reranker."
+        )
+        return 2
 
     if args.update_baseline:
         write_baseline(report, args.baseline)

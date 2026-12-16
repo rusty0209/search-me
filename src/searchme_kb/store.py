@@ -48,8 +48,39 @@ def _cosine(a: list[float], b: list[float]) -> float:
     return dot / (na * nb)
 
 
+class EmbeddingMismatchError(RuntimeError):
+    """The collection was built with a different embedding model or dimension.
+
+    Vectors from different models are not comparable, so mixing them silently corrupts
+    ranking. The fix is a reindex into a rebuilt collection.
+    """
+
+
+def mismatch_message(collection_dim: int | None, collection_models: set[str], dim: int, model: str) -> str | None:
+    """Describe an incompatibility between a collection and the active embedder, if any."""
+    if dim and collection_dim is not None and collection_dim != dim:
+        return (
+            f"collection vectors have {collection_dim} dimensions but embedding model "
+            f"'{model}' produces {dim}"
+        )
+    others = sorted(m for m in collection_models if m and m != model)
+    if others:
+        return (
+            f"collection was indexed with embedding model {', '.join(repr(m) for m in others)} "
+            f"but the active model is '{model}'"
+        )
+    return None
+
+
+REINDEX_HINT = (
+    "Reindex required: run `python -m searchme_kb reindex --reset` "
+    "(or POST /api/ingest with {\"reset\": true}) to rebuild the collection."
+)
+
+
 class VectorStore(Protocol):
     def ensure(self, dim: int, model: str) -> None: ...
+    def compatibility(self, dim: int, model: str) -> str | None: ...
     def upsert(self, points: list[VectorPoint]) -> None: ...
     def delete_doc(self, doc_id: str) -> None: ...
     def count(self) -> int: ...
@@ -70,7 +101,21 @@ class InMemoryVectorStore:
     def __init__(self) -> None:
         self.points: dict[str, VectorPoint] = {}
 
+    dim: int | None = None
+    model: str | None = None
+
+    def _models(self) -> set[str]:
+        return {str(p.payload.get("embedding_model") or "") for p in self.points.values()} - {""}
+
+    def compatibility(self, dim: int, model: str) -> str | None:
+        if not self.points:
+            return None
+        return mismatch_message(self.dim, self._models(), dim, model)
+
     def ensure(self, dim: int, model: str) -> None:
+        problem = self.compatibility(dim, model)
+        if problem:
+            raise EmbeddingMismatchError(f"{problem}. {REINDEX_HINT}")
         self.dim = dim
         self.model = model
 
@@ -90,6 +135,8 @@ class InMemoryVectorStore:
 
     def reset(self) -> None:
         self.points.clear()
+        self.dim = None
+        self.model = None
 
     def search(
         self,
@@ -126,11 +173,47 @@ class QdrantVectorStore:
         self.collection = settings.collection
         self._client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None)
 
+    def _collection_exists(self) -> bool:
+        return self.collection in [c.name for c in self._client.get_collections().collections]
+
+    def _collection_dim(self) -> int | None:
+        params = self._client.get_collection(self.collection).config.params
+        vectors = getattr(params, "vectors", None)
+        size = getattr(vectors, "size", None)
+        if size is None and isinstance(vectors, dict) and vectors:  # named vectors
+            size = getattr(next(iter(vectors.values())), "size", None)
+        return int(size) if size is not None else None
+
+    def _indexed_models(self, limit: int = 256) -> set[str]:
+        """Embedding models recorded in chunk payloads (a bounded sample of the collection)."""
+        records, _ = self._client.scroll(
+            collection_name=self.collection,
+            with_payload=["embedding_model"],
+            with_vectors=False,
+            limit=limit,
+        )
+        return {
+            str(r.payload["embedding_model"]) for r in records if r.payload and r.payload.get("embedding_model")
+        }
+
+    def compatibility(self, dim: int, model: str) -> str | None:
+        """Why the active embedder cannot use this collection, or None if it can.
+
+        Dimension comes from the collection config, and the model name from the
+        ``embedding_model`` payload written with every chunk.
+        """
+        if not self._collection_exists():
+            return None
+        return mismatch_message(self._collection_dim(), self._indexed_models(), dim, model)
+
     def ensure(self, dim: int, model: str) -> None:
         from qdrant_client import models as qm
 
-        existing = [c.name for c in self._client.get_collections().collections]
-        if self.collection not in existing:
+        if self._collection_exists():
+            problem = self.compatibility(dim, model)
+            if problem:
+                raise EmbeddingMismatchError(f"{problem}. {REINDEX_HINT}")
+        else:
             self._client.create_collection(
                 collection_name=self.collection,
                 vectors_config=qm.VectorParams(size=dim, distance=qm.Distance.COSINE),

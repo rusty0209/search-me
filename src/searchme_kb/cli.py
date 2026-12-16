@@ -77,6 +77,7 @@ def _run_ingest(args: argparse.Namespace, *, mode: str, force: bool) -> int:
             dry_run=args.dry_run,
             force=force,
             include_private=not args.public_only,
+            reset=bool(getattr(args, "reset", False)),
         )
         run_id = None if args.dry_run else ledger.start_run(mode)
         if run_id is not None:
@@ -168,6 +169,11 @@ def build_parser() -> argparse.ArgumentParser:
         sub_parser.add_argument("--collection", default=None, help="override Qdrant collection")
         sub_parser.add_argument(
             "--store", choices=["auto", "memory", "qdrant"], default="auto", help="vector store"
+        )
+        sub_parser.add_argument(
+            "--reset",
+            action="store_true",
+            help="drop and rebuild the collection first (required after changing the embedding model)",
         )
         sub_parser.set_defaults(func=func)
 

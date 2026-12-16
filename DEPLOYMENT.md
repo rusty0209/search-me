@@ -36,7 +36,14 @@ The app refuses to start in production if configuration is unsafe (missing Qdran
 or path-bearing CORS origin, short ingest token, private documents enabled). The deploy log
 names the variable that is wrong, never its value.
 
-Free plan notes: the instance sleeps after 15 minutes idle and takes about a minute to wake. The
+Memory: the blueprint uses the Standard plan (2 GB) because all-MiniLM-L6-v2 peaked near 560 MB
+resident memory in a local measurement, which exceeds the 512 MB Free and Starter plans. On a
+small plan, set `EMBEDDING_PROVIDER=hashing` and `ALLOW_HASHING_EMBEDDINGS=true` to run lexical-style
+vectors only. The build prefetches the model into `HF_HOME`; no embedding API key is used.
+After switching models, the collection is rebuilt at startup because `AUTO_REINDEX_ON_MISMATCH=true`;
+otherwise run `POST /api/ingest {"reset": true}` with the ingest token.
+
+Free plan notes (apply only if you downgrade): the instance sleeps after 15 minutes idle and takes about a minute to wake. The
 first visit after idle may show the frontend's demo corpus label until the API answers. On wake,
 the API re-syncs Qdrant from the repository in a background thread.
 

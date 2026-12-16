@@ -51,9 +51,13 @@ class HybridRetriever:
         reranker: Reranker,
         bm25_provider,
         rewriter: QueryRewriter,
+        dense_guard=None,
     ) -> None:
         self.settings = settings
         self.repository = repository
+        # Returns a reason string when dense retrieval must not be used (for example an
+        # embedding-model mismatch), else None. Retrieval then falls back to BM25.
+        self.dense_guard = dense_guard
         self.embedder = embedder
         self.reranker = reranker
         self.bm25_provider = bm25_provider
@@ -86,6 +90,16 @@ class HybridRetriever:
         errors: list[dict[str, str]] = []
         dense_enabled = mode in {"hybrid", "semantic"}
         sparse_enabled = mode in {"hybrid", "keyword"}
+        fallback_reason: str | None = None
+        if dense_enabled and self.dense_guard is not None:
+            try:
+                fallback_reason = self.dense_guard()
+            except Exception as exc:  # a failing check must not break search
+                fallback_reason = f"embedding compatibility check failed: {type(exc).__name__}"
+            if fallback_reason:
+                dense_enabled = False
+                sparse_enabled = True
+                errors.append({"stage": "dense", "error": fallback_reason})
 
         queries = [normalized]
         rewrite_enabled = (
@@ -98,26 +112,55 @@ class HybridRetriever:
                 errors.append({"stage": "rewrite", "error": str(exc)[:300]})
         queries = list(dict.fromkeys(queries))
 
-        bm25 = self.bm25_provider() if sparse_enabled else None
+        bm25 = None
         ranked_lists: list[RankedList] = []
         dense_hits = 0
         sparse_hits = 0
         for position, current_query in enumerate(queries):
             query_weight = 1.0 if position == 0 else self.settings.query_rewrite_weight
             if dense_enabled:
-                vector = self.embedder.embed([current_query])[0]
-                dense = self.repository.dense_search(
-                    vector, limit=self.settings.dense_limit, filters=effective
-                )
-                dense_hits += len(dense)
-                ranked_lists.append(
-                    RankedList(
-                        source=f"dense:q{position}",
-                        hits=dense,
-                        weight=self.settings.dense_weight * query_weight,
+                try:
+                    vector = self.embedder.embed([current_query])[0]
+                    dense = self.repository.dense_search(
+                        vector, limit=self.settings.dense_limit, filters=effective
                     )
-                )
-            if sparse_enabled and bm25 is not None:
+                except Exception as exc:
+                    # Model or vector-store failure: keep serving with BM25 only.
+                    fallback_reason = f"dense retrieval failed ({type(exc).__name__}); using lexical search"
+                    errors.append({"stage": "dense", "error": fallback_reason})
+                    dense_enabled = False
+                    sparse_enabled = True
+                    ranked_lists = [r for r in ranked_lists if not r.source.startswith("dense")]
+                    dense_hits = 0
+                    # Rebuild earlier queries' sparse lists are already present; add any missing.
+                    for earlier, earlier_query in enumerate(queries[:position]):
+                        if not any(r.source == f"sparse:q{earlier}" for r in ranked_lists):
+                            bm25 = bm25 or self.bm25_provider()
+                            earlier_hits = bm25.search(
+                                earlier_query,
+                                limit=self.settings.sparse_limit,
+                                predicate=effective.matches,
+                            )
+                            sparse_hits += len(earlier_hits)
+                            ranked_lists.append(
+                                RankedList(
+                                    source=f"sparse:q{earlier}",
+                                    hits=earlier_hits,
+                                    weight=self.settings.sparse_weight
+                                    * (1.0 if earlier == 0 else self.settings.query_rewrite_weight),
+                                )
+                            )
+                else:
+                    dense_hits += len(dense)
+                    ranked_lists.append(
+                        RankedList(
+                            source=f"dense:q{position}",
+                            hits=dense,
+                            weight=self.settings.dense_weight * query_weight,
+                        )
+                    )
+            if sparse_enabled:
+                bm25 = bm25 or self.bm25_provider()
                 sparse = bm25.search(
                     current_query,
                     limit=self.settings.sparse_limit,
@@ -176,13 +219,19 @@ class HybridRetriever:
                 "returned": len(results),
             },
             "stage_timings_ms": {"retrieval": elapsed},
+            "retrieval_strategy": (
+                "lexical_fallback"
+                if fallback_reason
+                else {"hybrid": "hybrid_rrf", "semantic": "dense", "keyword": "bm25"}[mode]
+            ),
+            "fallback_reason": fallback_reason,
             "fusion": (
                 "weighted_reciprocal_rank_fusion"
                 if dense_enabled and sparse_enabled
                 else "single_retriever_reciprocal_rank_fusion"
             ),
             "sparse_index": bm25.stats() if bm25 is not None else None,
-            "embedding_model": self.embedder.model,
+            "embedding_model": self.embedder.model if not fallback_reason else None,
             "reranker_model": self.settings.rerank_model if rerank_enabled else None,
             "rewrite_model": self.rewriter.model if rewrite_enabled else None,
             "errors": errors,
@@ -387,6 +436,7 @@ class RAGService:
             self.reranker,
             self._bm25,
             self.rewriter,
+            dense_guard=self._dense_guard,
         )
         self.answerer = AnswerService(
             settings,
@@ -405,6 +455,53 @@ class RAGService:
 
     def invalidate(self) -> None:
         self._bm25_index = None
+        self._embedding_cache = None
+
+    def embedding_status(self, *, max_age: float = 30.0) -> dict[str, Any]:
+        """Active embedding model versus the one the collection was built with.
+
+        ``reindex_required`` is true when they differ. Dense retrieval is then disabled and
+        search continues with BM25 until a reindex. Cached so health checks stay cheap.
+        """
+        now = time.monotonic()
+        cached = getattr(self, "_embedding_cache", None)
+        if cached and now - cached[0] < max_age:
+            return dict(cached[1])
+        reason = getattr(self.embedder, "unavailable_reason", None)
+        report: dict[str, Any] = {
+            "provider": self.settings.embedding_provider,
+            "model": self.embedder.model,
+            "dimensions": self.embedder.dim or None,
+            "semantic": self.settings.embedding_provider.strip().lower() != "hashing",
+            "available": reason is None,
+            "compatible": None,
+            "reindex_required": False,
+            "detail": "ok",
+        }
+        if reason:
+            report["detail"] = "embedding model could not be loaded; using lexical search"
+            report["reason"] = reason
+        else:
+            try:
+                problem = self.store.compatibility(self.embedder.dim, self.embedder.model)
+            except Exception as exc:
+                report["detail"] = f"could not check the collection: {type(exc).__name__}"
+            else:
+                report["compatible"] = problem is None
+                if problem:
+                    report["reindex_required"] = True
+                    report["detail"] = "reindex required; using lexical search until then"
+                    report["reason"] = problem
+        self._embedding_cache = (now, report)
+        return dict(report)
+
+    def _dense_guard(self) -> str | None:
+        status = self.embedding_status()
+        if not status["available"]:
+            return f"embedding model unavailable: {status.get('reason', '')}".strip()
+        if status["reindex_required"]:
+            return f"embedding mismatch: {status['reason']}. Using lexical search; reindex required"
+        return None
 
     def search(
         self,
@@ -443,6 +540,7 @@ class RAGService:
         dry_run: bool = False,
         include_private: bool = False,
         authoritative: bool = False,
+        reset: bool = False,
     ) -> dict[str, Any]:
         self.settings.ledger_path.parent.mkdir(parents=True, exist_ok=True)
         with Ledger(self.settings.ledger_path) as ledger:
@@ -455,6 +553,8 @@ class RAGService:
                 dry_run=dry_run,
                 include_private=include_private,
                 authoritative=authoritative,
+                reset=reset,
+                embedder=self.embedder,
             )
             if not dry_run:
                 run_id = ledger.start_run("api_ingest")
@@ -559,7 +659,7 @@ class RAGService:
         payload: dict[str, Any] = {
             "status": "ok",
             "store": {"backend": type(self.store).__name__, "chunks": None},
-            "embedding": {"provider": self.settings.embedding_provider, "model": self.embedder.model},
+            "embedding": self.embedding_status(),
             "retrieval": {
                 "top_k": self.settings.top_k,
                 "dense_limit": self.settings.dense_limit,

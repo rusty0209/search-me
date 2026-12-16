@@ -291,6 +291,7 @@ def _production_settings(settings, **overrides):
         cors_origins=(ORIGIN,),
         qdrant_url="https://example.cloud.qdrant.io",
         ingest_token=TOKEN,
+        allow_hashing_embeddings=True,
     )
     values.update(overrides)
     return dataclasses.replace(settings, **values)
@@ -313,6 +314,15 @@ def test_production_requires_safe_configuration(settings):
         assert any(expected in item for item in problems), (origin, problems)
     assert _production_settings(settings, allow_private=True).production_problems()
     assert _production_settings(settings, ingest_token="short").production_problems()
+
+
+def test_production_refuses_hashing_unless_acknowledged(settings):
+    cfg = _production_settings(settings, allow_hashing_embeddings=False)
+    assert any("EMBEDDING_PROVIDER=hashing" in p for p in cfg.production_problems())
+    semantic = _production_settings(
+        settings, allow_hashing_embeddings=False, embedding_provider="sentence-transformers"
+    )
+    assert semantic.production_problems() == []
 
 
 def test_production_app_refuses_to_start_when_unsafe(settings, store):

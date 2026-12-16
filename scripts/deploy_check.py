@@ -79,9 +79,12 @@ class Checker:
 
         ready = self.fetch("GET", f"{api}/health", {}, None)
         chunks = None
+        embedding: dict = {}
         if ready.status == 200:
             try:
-                chunks = ready.json().get("store", {}).get("chunks")
+                body = ready.json()
+                chunks = body.get("store", {}).get("chunks")
+                embedding = body.get("embedding") or {}
             except Exception:
                 pass
         self.record(
@@ -89,6 +92,14 @@ class Checker:
             ready.status == 200 and bool(chunks),
             f"status={ready.status} chunks={chunks}",
         )
+
+        if embedding:
+            self.record(
+                "embedding index compatible (no reindex required)",
+                embedding.get("reindex_required") is False and embedding.get("available") is not False,
+                f"model={embedding.get('model')} dim={embedding.get('dimensions')} "
+                f"semantic={embedding.get('semantic')}",
+            )
 
         pre = self.fetch(
             "OPTIONS",

@@ -5,10 +5,14 @@ services:
   - type: web
     name: search-me-api
     runtime: python
-    plan: free
+    # all-MiniLM-L6-v2 peaks near 560 MB RSS in a local measurement, which exceeds the
+    # 512 MB Free and Starter plans. Standard (2 GB) is the smallest plan that fits.
+    plan: standard
     region: oregon
     branch: main
-    buildCommand: pip install ".[api,qdrant]"
+    buildCommand: >-
+      pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+      ".[api,qdrant,embeddings]" && python scripts/download_model.py
     startCommand: uvicorn searchme_kb.api.app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /healthz
     autoDeployTrigger: checksPass
@@ -39,11 +43,15 @@ services:
       - key: QDRANT_COLLECTION
         value: search_me_chunks
       - key: EMBEDDING_PROVIDER
-        value: hashing
+        value: sentence-transformers
+      # Dimensions are detected from the model; no API key is needed.
       - key: EMBEDDING_MODEL
-        value: hashing-256
-      - key: EMBEDDING_DIM
-        value: "256"
+        value: all-MiniLM-L6-v2
+      # Qdrant is derived from Git, so rebuild it automatically after a model change.
+      - key: AUTO_REINDEX_ON_MISMATCH
+        value: "true"
+      - key: HF_HOME
+        value: /opt/render/project/src/.cache/huggingface
       - key: QDRANT_URL
         sync: false
       - key: QDRANT_API_KEY

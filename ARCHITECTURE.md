@@ -40,6 +40,14 @@ derived index of that corpus.
 
 ## Decisions
 
+### Semantic embeddings with lexical fallback
+Dense retrieval uses a configurable local Sentence Transformers model (default all-MiniLM-L6-v2) and
+is fused with BM25 by reciprocal rank fusion; a cross-encoder rerank is optional. BM25 remains the
+fallback when the embedder is unavailable or the index was built with a different model or dimension.
+The collection dimension and per-chunk model name are checked on every ingest and in `/health`;
+a mismatch requires `reindex --reset`. On Render the model needs about 560 MB of memory in a local
+measurement, so the blueprint uses the Standard plan.
+
 ### Persistent vector storage
 Production requires `QDRANT_URL` and the app refuses to start without it, so a misconfigured
 deploy cannot silently serve from an in-memory store. Point IDs are deterministic UUIDv5 values

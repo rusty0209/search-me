@@ -222,6 +222,23 @@ curl -s -X POST localhost:8000/api/ingest \
   -d '{"prune":false}'
 ```
 
+## Semantic retrieval
+
+Retrieval combines BM25 (lexical) and dense vectors from a local Sentence Transformers model
+(default `all-MiniLM-L6-v2`, 384 dimensions) with weighted reciprocal rank fusion. A cross-encoder
+reranker is optional (`RERANK_ENABLED`). If the embedder or index is unusable, search falls back to
+BM25 and reports `retrieval_strategy: lexical_fallback` and the reason. No embedding API key is
+needed; the model is downloaded once from the public Hugging Face Hub.
+
+- Set the model with `EMBEDDING_PROVIDER=sentence-transformers` and `EMBEDDING_MODEL` (any
+  Sentence Transformers model name or short alias). Dimensions are detected automatically.
+- The collection records its vector dimension, and each chunk records its `embedding_model`.
+  On a mismatch, ingestion and dense search refuse to continue, `/health` reports
+  `embedding.reindex_required: true`, and search uses BM25 until you reindex:
+  `python -m searchme_kb reindex --reset` or `POST /api/ingest {"reset": true}`. Set
+  `AUTO_REINDEX_ON_MISMATCH=true` to rebuild at startup (safe because the index is derived from Git).
+- Benchmark against the lexical-only baseline: [docs/embedding-benchmark.md](docs/embedding-benchmark.md).
+
 ## Retrieval configuration
 
 All parameters are environment variables, documented with defaults in
@@ -296,9 +313,9 @@ tests/            ingestion, retrieval, agent, MCP and evaluation tests
   for a personal corpus, not a large multi-tenant index.
 - **Qdrant is covered by an optional integration test only.** The default suite uses
   the in-memory store; set `QDRANT_URL` to exercise the real adapter.
-- **The default embedder is not semantic.** `EMBEDDING_PROVIDER=hashing` exists so tests
-  and dry runs are offline. Real retrieval needs `sentence-transformers` or a hosted
-  embedding service with matching dimensions.
+- **Hashing is not semantic.** `EMBEDDING_PROVIDER=hashing` exists for tests and offline
+  dry runs. Production refuses it unless `ALLOW_HASHING_EMBEDDINGS=true`. Real retrieval uses
+  `sentence-transformers` with `all-MiniLM-L6-v2`, which truncates input at 256 word pieces.
 - **Reranking is disabled by default.** Enabling it downloads a cross-encoder model; a
   load failure is reported in `retrieval_metadata.errors` and fusion results are kept.
 - **Token counts are estimates**, based on characters per token, not a model tokenizer.

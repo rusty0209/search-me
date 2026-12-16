@@ -82,11 +82,18 @@ class OfflineLexicalReranker:
         return [item[2] for item in scored]
 
 
-def _eval_settings(knowledge_dir: Path, ledger_path: Path, top_k: int) -> Settings:
+def _eval_settings(
+    knowledge_dir: Path,
+    ledger_path: Path,
+    top_k: int,
+    embedding_provider: str = "hashing",
+    embedding_model: str = "hashing-256",
+    reranker: str = "offline",
+) -> Settings:
     return Settings(
         collection="search_me_evaluation",
-        embedding_provider="hashing",
-        embedding_model="hashing-256",
+        embedding_provider=embedding_provider,
+        embedding_model=embedding_model,
         embedding_dim=256,
         ledger_path=ledger_path,
         batch_size=64,
@@ -101,7 +108,11 @@ def _eval_settings(knowledge_dir: Path, ledger_path: Path, top_k: int) -> Settin
         sparse_weight=1.0,
         query_rewrite_enabled=False,
         rerank_enabled=True,
-        rerank_model=OfflineLexicalReranker.model,
+        rerank_model=(
+            OfflineLexicalReranker.model
+            if reranker == "offline"
+            else "cross-encoder/ms-marco-MiniLM-L-6-v2"
+        ),
         rerank_candidates=30,
         context_max_tokens=3000,
         context_max_chunks=6,
@@ -429,7 +440,10 @@ def _failures(name: str, records: list[dict[str, Any]], primary_k: int) -> list[
 
 
 def _recommendations(
-    variants: dict[str, dict[str, Any]], failure_counts: dict[str, int]
+    variants: dict[str, dict[str, Any]],
+    failure_counts: dict[str, int],
+    semantic: bool = False,
+    real_reranker: bool = False,
 ) -> list[str]:
     recommendations: list[str] = []
     primary = "5"
@@ -458,7 +472,12 @@ def _recommendations(
             "before changing fusion weights."
         )
 
-    if dense_recall < hybrid_recall:
+    if dense_recall < hybrid_recall and semantic:
+        recommendations.append(
+            "Dense retrieval trails hybrid in this run even with a real embedding model, so the "
+            "BM25 half of the fusion is contributing recall the embeddings miss on this corpus."
+        )
+    elif dense_recall < hybrid_recall:
         recommendations.append(
             "Dense retrieval trails hybrid in this run. The sandbox used the deterministic "
             "hashing embedder, not a sentence-transformer model, so treat this as a pipeline "
@@ -469,7 +488,14 @@ def _recommendations(
     rerank_recall = metric(rerank, "retrieval", f"recall@{primary}")
     rerank_mrr = metric(rerank, "retrieval", "mrr")
     hybrid_mrr = metric(hybrid, "retrieval", "mrr")
-    if rerank_recall <= hybrid_recall and rerank_mrr <= hybrid_mrr:
+    if real_reranker:
+        recommendations.append(
+            f"Cross-encoder reranking moved Recall@{primary} from {hybrid_recall:.3f} to "
+            f"{rerank_recall:.3f} and MRR from {hybrid_mrr:.3f} to {rerank_mrr:.3f} against plain "
+            "hybrid retrieval on this small, self-authored dataset. Enable it only if the gain "
+            "justifies its extra latency and memory."
+        )
+    elif rerank_recall <= hybrid_recall and rerank_mrr <= hybrid_mrr:
         recommendations.append(
             "The offline lexical reranking proxy did not improve Recall@5 or MRR over plain "
             "hybrid retrieval. Do not ship the proxy as a quality improvement; run the real "
@@ -525,7 +551,18 @@ def run_evaluation(
     dataset_path: str | Path,
     knowledge_dir: str | Path,
     dataset: EvaluationDataset | None = None,
+    embedding_provider: str = "hashing",
+    embedding_model: str = "hashing-256",
+    reranker: str = "offline",
 ) -> dict[str, Any]:
+    """Run every retrieval variant.
+
+    The defaults reproduce the committed offline baseline (hashing vectors and a lexical
+    reranking proxy). Pass ``embedding_provider="sentence-transformers"`` and
+    ``reranker="cross-encoder"`` to benchmark real models.
+    """
+    if reranker not in {"offline", "cross-encoder"}:
+        raise ValueError("reranker must be 'offline' or 'cross-encoder'")
     dataset = dataset or load_dataset(dataset_path)
     knowledge = Path(knowledge_dir)
     top_k = max(dataset.k_values)
@@ -535,7 +572,14 @@ def run_evaluation(
     corpus_info: dict[str, Any] = {}
 
     with tempfile.TemporaryDirectory(prefix="searchme-eval-") as temp:
-        settings = _eval_settings(knowledge, Path(temp) / "ledger.sqlite3", top_k)
+        settings = _eval_settings(
+            knowledge,
+            Path(temp) / "ledger.sqlite3",
+            top_k,
+            embedding_provider,
+            embedding_model,
+            reranker,
+        )
         store = InMemoryVectorStore()
         embedder = build_embedder(settings)
         with Ledger(settings.ledger_path) as ledger:
@@ -565,7 +609,7 @@ def run_evaluation(
             settings,
             store,
             embedder,
-            reranker=OfflineLexicalReranker(),
+            reranker=OfflineLexicalReranker() if reranker == "offline" else None,
         )
         corpus_info = {
             "documents": len(available_docs),
@@ -622,7 +666,11 @@ def run_evaluation(
                 "config": {
                     "mode": variant["mode"],
                     "rerank": variant["rerank"],
-                    "description": variant["description"],
+                    "description": (
+                        variant["description"]
+                        if reranker == "offline" or variant["name"] != "hybrid_rerank"
+                        else "Hybrid retrieval plus the cross-encoder reranker."
+                    ),
                 },
                 "retrieval": retrieval_mean,
                 "generation": _aggregate_generation(records),
@@ -638,11 +686,15 @@ def run_evaluation(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {
             "store": "in-memory",
-            "embedding_provider": "hashing",
-            "embedding_model": "hashing-256",
-            "embedding_dim": 256,
-            "reranker": OfflineLexicalReranker.model,
-            "reranker_kind": "offline lexical reranking proxy",
+            "embedding_provider": embedding_provider,
+            "embedding_model": embedder.model,
+            "embedding_dim": embedder.dim,
+            "reranker": service.reranker.model,
+            "reranker_kind": (
+                "offline lexical reranking proxy"
+                if reranker == "offline"
+                else "cross-encoder (sentence-transformers)"
+            ),
             "answer_mode": "offline deterministic extractive",
             "llm": "not configured or called",
             "qdrant": "not used",
@@ -661,5 +713,10 @@ def run_evaluation(
         "variants": variants_output,
         "failures": all_failures,
         "failure_counts": failure_counts,
-        "recommendations": _recommendations(variants_output, failure_counts),
+        "recommendations": _recommendations(
+            variants_output,
+            failure_counts,
+            semantic=embedding_provider != "hashing",
+            real_reranker=reranker != "offline",
+        ),
     }

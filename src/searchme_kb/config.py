@@ -105,6 +105,11 @@ class Settings:
     rate_limit_expensive_per_minute: int = 20
     max_request_bytes: int = 16384
     trust_proxy_headers: bool = False
+    # Hashing vectors are lexical, not semantic. Production refuses them unless acknowledged.
+    allow_hashing_embeddings: bool = False
+    # On an embedding-model mismatch, drop and rebuild the collection during startup sync.
+    # Safe only because Qdrant is derived from Git. Off by default.
+    auto_reindex_on_mismatch: bool = False
 
     @property
     def is_production(self) -> bool:
@@ -132,6 +137,14 @@ class Settings:
                 )
         if not self.qdrant_url:
             problems.append("QDRANT_URL must be set so vector storage is persistent")
+        if (
+            self.embedding_provider.strip().lower() == "hashing"
+            and not self.allow_hashing_embeddings
+        ):
+            problems.append(
+                "EMBEDDING_PROVIDER=hashing is lexical only; use sentence-transformers, "
+                "or set ALLOW_HASHING_EMBEDDINGS=true to accept lexical-only vectors"
+            )
         if self.allow_private:
             problems.append("ALLOW_PRIVATE_DOCUMENTS must be false on a public API")
         if not self.ingest_token:
@@ -204,4 +217,6 @@ class Settings:
             rate_limit_expensive_per_minute=_int("RATE_LIMIT_EXPENSIVE_PER_MINUTE", 20),
             max_request_bytes=_int("MAX_REQUEST_BYTES", 16384),
             trust_proxy_headers=_bool("TRUST_PROXY_HEADERS", False),
+            allow_hashing_embeddings=_bool("ALLOW_HASHING_EMBEDDINGS", False),
+            auto_reindex_on_mismatch=_bool("AUTO_REINDEX_ON_MISMATCH", False),
         )

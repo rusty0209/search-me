@@ -20,12 +20,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ..agent import InvestigationAgent
 from ..config import Settings
-from ..embeddings import Embedder, build_embedder
+from ..embeddings import Embedder, EmbeddingUnavailable, build_embedder_or_fallback
 from ..rag.llm import LLMClient, LLMError
 from ..rag.rerank import Reranker
 from ..rag.service import RAGService
 from ..rag.types import RetrievalFilters
-from ..store import VectorStore, build_store
+from ..store import EmbeddingMismatchError, VectorStore, build_store
 from .agent_ui import AGENT_PAGE
 from .observability import LOGGER_NAME, Metrics, configure_logging, log_event
 from .protection import RequestGuardMiddleware, error_body
@@ -59,6 +59,10 @@ def _service_error(exc: Exception, *, production: bool = False) -> HTTPException
     Server-side details are logged, not returned. In production, infrastructure messages
     (which can contain hostnames or URLs) are replaced with a generic message.
     """
+    if isinstance(exc, EmbeddingMismatchError):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, EmbeddingUnavailable):
+        return HTTPException(status_code=503, detail="embedding model is unavailable; see server logs")
     if isinstance(exc, LLMError):
         return HTTPException(status_code=503, detail=str(exc))
     if isinstance(exc, ValueError):
@@ -97,7 +101,7 @@ def create_app(
     ingest_lock = threading.Lock()
     if service is None:
         store = store or build_store("qdrant" if settings.qdrant_url else "memory", settings)
-        embedder = embedder or build_embedder(settings)
+        embedder = embedder or build_embedder_or_fallback(settings)
         service = RAGService(
             settings,
             store,
@@ -127,7 +131,13 @@ def create_app(
                 # the checked-out knowledge directory even though the ledger is ephemeral.
                 with ingest_lock:
                     try:
-                        result = service.ingest(authoritative=True)
+                        try:
+                            result = service.ingest(authoritative=True)
+                        except EmbeddingMismatchError:
+                            if not settings.auto_reindex_on_mismatch:
+                                raise
+                            log_event(logger, logging.WARNING, "startup_auto_reindex")
+                            result = service.ingest(authoritative=True, reset=True)
                         log_event(logger, logging.INFO, "startup_sync_complete", stats=result.get("stats"))
                     except Exception:
                         # Stay up so /health can report degraded instead of crash-looping.
@@ -260,6 +270,7 @@ def create_app(
                 prune=payload.prune,
                 dry_run=payload.dry_run,
                 include_private=payload.include_private,
+                reset=payload.reset,
             )
         except Exception as exc:
             raise _service_error(exc, production=production) from exc
@@ -307,6 +318,11 @@ def create_app(
     def health():
         """Readiness: reports 503 when the vector store is unreachable or empty."""
         payload = service.health()
+        embedding = payload.get("embedding", {})
+        if payload.get("status") == "ok" and (
+            embedding.get("reindex_required") or embedding.get("available") is False
+        ):
+            payload["status"] = "degraded"
         chunks = payload.get("store", {}).get("chunks")
         if payload.get("status") == "ok" and not chunks:
             payload["status"] = "degraded"
@@ -317,8 +333,12 @@ def create_app(
                 logger.error("health_degraded detail=%s", payload["store"]["error"])
                 payload["store"]["error"] = "unavailable"
             payload.pop("retrieval", None)
+            payload.get("embedding", {}).pop("reason", None)
             payload.pop("llm", None)
-        status_code = 200 if payload.get("status") == "ok" else 503
+        # Degraded because of the embedding model still serves lexical search, so it stays 200;
+        # the body reports `reindex_required`. Only an unusable store is 503.
+        unusable = payload.get("status") == "degraded" and "error" in payload.get("store", {})
+        status_code = 503 if unusable else 200
         return JSONResponse(status_code=status_code, content=payload)
 
     @app.get("/api/llm/status")

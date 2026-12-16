@@ -18,7 +18,7 @@ from pathlib import Path
 
 from .chunking import chunk_document
 from .config import Settings
-from .embeddings import Embedder, build_embedder, embedding_text
+from .embeddings import Embedder, EmbeddingUnavailable, build_embedder, embedding_text
 from .errors import DocumentError, KnowledgeError
 from .ledger import Ledger
 from .loaders import is_supported, load_path
@@ -145,6 +145,7 @@ def ingest(
     force: bool = False,
     include_private: bool = True,
     authoritative: bool = False,
+    reset: bool = False,
 ) -> IngestResult:
     """Run the ingestion pipeline.
 
@@ -158,6 +159,16 @@ def ingest(
     settings = settings or Settings.from_env()
     root = Path(knowledge_dir)
     result = IngestResult()
+    if embedder is None:
+        embedder = build_embedder(settings)
+    reason = getattr(embedder, "unavailable_reason", None)
+    if reason:
+        # Refuse before touching the store: a failed model load must never rewrite vectors.
+        raise EmbeddingUnavailable(reason)
+    if reset and store is not None and not dry_run:
+        # Rebuild the collection from scratch, e.g. after changing the embedding model.
+        store.reset()
+        force = True
 
     docs, load_errors = load_knowledge(root)
     result.stats.errors.extend(load_errors)
@@ -184,7 +195,6 @@ def ingest(
         for dupe in group[1:]:
             duplicate_of[dupe.doc_id] = group[0].doc_id
 
-    embedder = embedder or build_embedder(settings)
     if store is not None and not dry_run:
         store.ensure(embedder.dim, embedder.model)
 
@@ -245,9 +255,10 @@ def ingest(
 
         status = "updated" if previous is not None else "added"
         if store is not None and not dry_run:
+            # Embed first: if the model fails, the old vectors for this document survive.
+            points = _points(chunks, doc, embedder, doc.content_hash, settings.batch_size)
             if authoritative or (previous is not None and previous.status == "indexed"):
                 store.delete_doc(doc_id)
-            points = _points(chunks, doc, embedder, doc.content_hash, settings.batch_size)
             store.upsert(points)
             result.stats.chunks_written += len(points)
         if ledger and not dry_run:

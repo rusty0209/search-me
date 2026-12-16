@@ -85,6 +85,8 @@ class IngestRequest(BaseModel):
     prune: bool = False
     dry_run: bool = False
     include_private: bool = False
+    # Drop and rebuild the collection. Required after changing the embedding model.
+    reset: bool = False
 
 
 class AgentInvestigateRequest(BaseModel):
