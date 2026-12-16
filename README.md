@@ -116,6 +116,17 @@ uvicorn searchme_kb.api.app:app --port 8000
 curl localhost:8000/api/llm/status   # provider, model, reachable, model_available
 ```
 
+To use the Pages frontend against this local backend, serve it and allow its origin:
+
+```bash
+CORS_ORIGINS=http://localhost:8080 PYTHONPATH=src uvicorn searchme_kb.api.app:app --port 8000 --reload
+python3 -m http.server 8080 --directory frontend    # then open http://localhost:8080/ask.html
+```
+
+On `localhost` the frontend calls `http://localhost:8000`. On any other host it uses only
+`apiBaseUrl` from `frontend/assets/config.js` (written at deploy time from the
+`SEARCH_ME_API_URL` repository variable) and sends no request if that is empty.
+
 No `LLM_API_KEY` is needed. For hosted or self-hosted OpenAI-compatible servers set
 `LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL`, `LLM_MODEL` and optionally `LLM_API_KEY`.
 `POST /api/agent/investigate` accepts `"synthesize": true` to add a citation-checked

@@ -36,7 +36,7 @@
       <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>Evidence search</p>
       <h1>Find the passage.<br><span class="muted">Then judge the claim.</span></h1>
       <p class="lede">Results link to public records and show their claim status. When the API is unavailable, a clearly labeled local keyword demo keeps the interface usable without pretending to reproduce backend ranking.</p>
-      <form id="search-form" class="search-box search-page-form" role="search">
+      <form id="search-form" class="search-box search-page-form" role="search" method="get" action="search.html" onsubmit="return false">
         <label class="sr-only" for="search-input">Search public records</label>
         <input id="search-input" name="q" type="search" placeholder="Search retrieval, evaluation, LLM serving, query rewriting…" autocomplete="off">
         <button class="btn btn--accent" type="submit">Search</button>

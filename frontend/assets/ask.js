@@ -5,7 +5,7 @@
   const form = document.getElementById("ask-form");
   const input = document.getElementById("ask-question");
   const submit = document.getElementById("ask-submit");
-  const synth = document.getElementById("ask-synthesize");
+  const traceBox = document.getElementById("ask-synthesize");
   const conversation = document.getElementById("conversation");
   const initial = document.getElementById("ask-initial");
   if (!form || !input || !conversation) return;
@@ -220,7 +220,7 @@
     };
   }
 
-  function demoHtml(query) {
+  function demoHtml(query, reason) {
     const results = S.localSearch(query, {}, { top_k: 4 });
     const citations = results.map(demoCitation);
     const lines = [];
@@ -239,11 +239,11 @@
     lines.push("", "Evidence gaps", "- Evidence sufficiency was not assessed by the backend.");
     const body = lines.join("\n");
     return '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Local demo · no agent response</div><div class="assistant-meta">' + S.statusBadge("needs_evidence") + S.badge("demo", "neutral") + "</div></div><div class=\"assistant-body\">" +
-      '<div class="status-banner status-banner--demo ask-demo-note" role="status"><div><strong>Demo mode.</strong> The FastAPI API was not reachable. This is not a generated answer or a research trace. It is a local keyword brief over public records, shown so the page remains useful.</div></div>' +
+      '<div class="status-banner status-banner--demo ask-demo-note" role="status"><div><strong>Demo mode.</strong> ' + S.escapeHtml(reason || "The FastAPI API was not reachable.") + ' This is not a generated answer or a research trace. It is a local keyword brief over public records, shown so the page remains useful.</div></div>' +
       '<div class="sufficiency" data-level="demo"><span class="sufficiency__mark" aria-hidden="true"></span><div><h3>Evidence sufficiency · Not assessed</h3><p>The demo did not run the backend\'s evidence checks. Treat the records as leads to inspect, not as a supported conclusion.</p></div></div>' +
       '<div class="answer-body">' + answerHtml(body, citations) + "</div>" +
       citationsHtml(citations) +
-      '<details class="trace"><summary>Research trace · unavailable in demo</summary><div class="trace-body"><p class="trace-note">No trace exists because the backend investigation workflow did not run. Start the FastAPI service and configure the public API base URL to use the live trace.</p></div></details>' +
+      '<details class="trace"><summary>Research trace · unavailable in demo</summary><div class="trace-body"><p class="trace-note">No trace exists because the backend investigation workflow did not run. Make sure the backend is running and the site is configured with its public API base URL.</p></div></details>' +
     "</div>";
   }
 
@@ -272,6 +272,52 @@
     turn.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  function failureReason(error) {
+    if (error && error.code === "not_configured") return "This site has no API base URL configured, so no request was sent.";
+    if (error && error.code === "timeout") return "The API did not answer within the time limit.";
+    return "The API could not be reached (it may be offline, waking up, or blocking this site by CORS).";
+  }
+
+  function askHtml(data) {
+    const citations = Array.isArray(data.citations) ? data.citations : [];
+    const model = data.model || {};
+    const suff = data.evidence_sufficiency || {};
+    const status = data.status || "unknown";
+    const label = status === "withheld_unverified" ? "Answer withheld: not verified against the cited passages" : null;
+    const by = model.answer_model ? "Written by " + (model.answer_provider || "model") + " / " + model.answer_model + " from the cited passages." : "";
+    return '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Answer from the record</div><div class="assistant-meta">' +
+        S.statusBadge(status) + S.badge(citations.length + " citations", "neutral") +
+      '</div></div><div class="assistant-body">' +
+      sufficiency({ status: status === "withheld_unverified" ? "partial" : status }) +
+      (label ? '<div class="status-banner status-banner--error" role="alert"><div><strong>' + S.escapeHtml(label) + ".</strong> " + S.escapeHtml((data.grounding && data.grounding.limitations) || "") + "</div></div>" : "") +
+      '<div class="answer-body">' + answerHtml(data.answer, citations) + "</div>" +
+      (by ? '<p class="muted">' + S.escapeHtml(by) + "</p>" : "") +
+      (suff.reasons && suff.reasons.length ? '<p class="muted">Evidence check: ' + S.escapeHtml(suff.reasons.join("; ")) + "</p>" : "") +
+      citationsHtml(citations) +
+    "</div>";
+  }
+
+  function searchOnlyHtml(results, reason) {
+    const citations = results.slice(0, 6).map((r, i) => ({
+      marker: "[chunk:" + (r.chunk_id || i) + "]", chunk_id: r.chunk_id, doc_id: r.doc_id, title: r.title,
+      section_path: r.section_path, section_heading: r.section_heading, source_url: r.source_url,
+      locator: r.locator, passage: r.text, claim_status: r.claim_status, evidence_grade: r.evidence_grade,
+      support_label: "search result"
+    }));
+    return '<div class="assistant-head"><div class="assistant-head__title">Search results only</div></div><div class="assistant-body">' +
+      '<div class="status-banner status-banner--error" role="alert"><div><strong>No answer was generated.</strong> ' + S.escapeHtml(reason) + " Retrieval still works without the answer model, so the matching passages are listed below.</div></div>" +
+      citationsHtml(citations) + "</div>";
+  }
+
+  async function answerWithoutModel(question, reason) {
+    try {
+      const found = await S.requestJson("/api/search", { method: "POST", body: { query: question, top_k: 6 }, timeout: 20000 });
+      const results = Array.isArray(found.results) ? found.results : [];
+      if (results.length) return searchOnlyHtml(results, reason);
+    } catch (_) { /* fall through to the plain error */ }
+    return null;
+  }
+
   async function investigate(question) {
     if (!question) return;
     if (initial) initial.hidden = true;
@@ -279,23 +325,27 @@
     const loading = addAssistantLoading();
     submit.disabled = true;
     input.setAttribute("aria-busy", "true");
+    const traceMode = !!(traceBox && traceBox.checked);
     try {
-      const payload = await S.requestJson("/api/agent/investigate", {
-        method: "POST",
-        body: { query: question, synthesize: !!(synth && synth.checked) },
-        timeout: 120000
-      });
+      // Default: POST /api/ask (retrieval + answer model + citation grounding).
+      // Optional: the slower investigation workflow, which returns a research trace.
+      const payload = traceMode
+        ? await S.requestJson("/api/agent/investigate", { method: "POST", body: { query: question }, timeout: 120000 })
+        : await S.requestJson("/api/ask", { method: "POST", body: { query: question }, timeout: 120000 });
       loading.remove();
-      addAssistantHtml(agentHtml(payload));
+      addAssistantHtml(traceMode ? agentHtml(payload) : askHtml(payload));
     } catch (error) {
       loading.remove();
       if (error && error.status) {
-        // The API is up but refused or failed the request (for example 503 when the LLM is
-        // down, 422, or 429). Show the real reason; never substitute demo content.
-        addAssistantHtml(apiErrorHtml(error));
+        // The API is up but refused or failed the request (503 when the answer model is down,
+        // 422, 429). Show the real reason. Offer search results when only generation failed.
+        const body = error.payload || {};
+        const message = (body.error && body.error.message) || (typeof body.detail === "string" ? body.detail : "") || "The API returned an error.";
+        const fallback = !traceMode && error.status === 503 ? await answerWithoutModel(question, message) : null;
+        addAssistantHtml(fallback || apiErrorHtml(error));
       } else {
         S.setApiState("demo", "Demo corpus");
-        addAssistantHtml(demoHtml(question));
+        addAssistantHtml(demoHtml(question, failureReason(error)));
       }
     } finally {
       submit.disabled = false;

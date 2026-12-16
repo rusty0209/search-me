@@ -64,10 +64,24 @@
     return '<ul class="tech-list tech-list--compact" aria-label="Technologies">' + chosen.map((item) => '<li class="tech">' + escapeHtml(item) + "</li>").join("") + "</ul>";
   }
 
+  // Single place that decides where API calls go. A request is never sent to the page's own
+  // origin: GitHub Pages is static and answers POST with HTTP 405.
+  function apiError(code, message) {
+    const error = new Error(message);
+    error.code = code;
+    return error;
+  }
+
   function apiUrl(path) {
-    if (API_BASE) return API_BASE + path;
-    if (LOCAL_HOSTS.has(location.hostname)) return DEFAULT_LOCAL_API + path;
-    return path;
+    let base = API_BASE;
+    if (!base && LOCAL_HOSTS.has(location.hostname)) base = DEFAULT_LOCAL_API;
+    if (!base) {
+      throw apiError("not_configured", "No API base URL is configured for this site (set the SEARCH_ME_API_URL repository variable and redeploy).");
+    }
+    if (!/^https?:\/\/[^/]+$/i.test(base)) {
+      throw apiError("not_configured", "The configured API base URL must be an absolute http(s) origin with no path.");
+    }
+    return base + path;
   }
 
   function setApiState(state, text) {
@@ -80,15 +94,22 @@
   async function requestJson(path, options) {
     const opts = Object.assign({ method: "GET", headers: {} }, options || {});
     const controller = new AbortController();
+    const url = apiUrl(path);
     const timer = setTimeout(() => controller.abort(), opts.timeout || 45000);
     try {
-      const response = await fetch(apiUrl(path), {
-        method: opts.method,
-        headers: opts.body ? Object.assign({ "Content-Type": "application/json" }, opts.headers) : opts.headers,
-        body: opts.body ? JSON.stringify(opts.body) : undefined,
-        signal: controller.signal,
-        mode: "cors"
-      });
+      let response;
+      try {
+        response = await fetch(url, {
+          method: opts.method,
+          headers: opts.body ? Object.assign({ "Content-Type": "application/json" }, opts.headers) : opts.headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined,
+          signal: controller.signal,
+          mode: "cors"
+        });
+      } catch (cause) {
+        if (cause && cause.name === "AbortError") throw apiError("timeout", "The API did not answer in time.");
+        throw apiError("network", "The API could not be reached (network error, CORS rejection, or the service is offline).");
+      }
       let payload = null;
       try { payload = await response.json(); } catch (_) { /* non-JSON error bodies are not surfaced */ }
       if (!response.ok) {

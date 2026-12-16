@@ -40,10 +40,10 @@
 
     <div class="ask-layout">
       <div class="ask-main">
-        <form id="ask-form" class="ask-composer">
+        <form id="ask-form" class="ask-composer" method="get" action="ask.html" onsubmit="return false">
           <label class="sr-only" for="ask-question">Ask a question about the public record</label>
           <textarea id="ask-question" placeholder="e.g. Where is production retrieval work documented, and which claims lack artifacts?" maxlength="2000" required></textarea>
-          <label class="ask-composer__note" for="ask-synthesize"><input type="checkbox" id="ask-synthesize"> Also write a model summary of the selected evidence (needs the server's local or hosted LLM; the cited passages stay the source of truth)</label>
+          <label class="ask-composer__note" for="ask-synthesize"><input type="checkbox" id="ask-synthesize"> Show the full research trace (slower; runs the multi-step investigation workflow instead of a direct answer)</label>
           <div class="ask-composer__foot"><span class="ask-composer__note">Each investigation is independent; prior turns are not sent as context.</span><button class="btn btn--accent" id="ask-submit" type="submit">Investigate</button></div>
         </form>
         <div class="ask-suggestions" aria-label="Suggested investigations">
@@ -54,7 +54,7 @@
         </div>
 
         <div class="conversation" id="conversation" role="log" aria-live="polite" aria-relevant="additions">
-          <div id="ask-initial" class="status-banner"><div><strong>No investigation yet.</strong> Ask a specific question, or start with one of the prompts above. The live mode uses the FastAPI investigation workflow; if it is unreachable, the page switches to a clearly labeled local evidence demo.</div></div>
+          <div id="ask-initial" class="status-banner"><div><strong>No question yet.</strong> Ask a specific question, or start with one of the prompts above. Answers come from the FastAPI backend with inline citations; if it is unreachable, the page says so and switches to a clearly labeled local evidence demo.</div></div>
         </div>
       </div>
 

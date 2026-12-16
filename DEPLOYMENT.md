@@ -140,6 +140,13 @@ detail. Results are cached for 10 seconds.
 
 ## Troubleshooting
 
+- **HTTP 405 on the Ask page.** GitHub Pages is static and answers every POST with 405. It happened
+  when the site was built without `SEARCH_ME_API_URL`, so the API base URL was empty and calls
+  were relative to the Pages host. The client now sends nothing in that case and says the API
+  URL is not configured. Fix: deploy the backend, set the repository variable
+  `SEARCH_ME_API_URL` (Settings > Secrets and variables > Actions > Variables) to its bare https
+  origin, and rerun the "Deploy frontend to GitHub Pages" workflow.
+
 - Browser shows "Demo corpus": the API did not answer in 8 seconds (cold start) or CORS does not
   match. Open the API `/healthz`, then check `CORS_ORIGINS` is exactly `https://rusty0209.github.io`.
 - Deploy fails at startup: read the log for the named configuration problem.
