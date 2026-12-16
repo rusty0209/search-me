@@ -49,8 +49,9 @@ content disappears from the first page.
 - Document creation timestamps
 - Document update timestamps
 
-Signal names are described generically here; internal schema identifiers are deliberately
-not reproduced.
+Signal field names as supplied by Rusty: `sys_view_count`, `use_count`, `helpful_count`,
+`sys_created_on`, `sys_updated_on`. These are field names only. No internal documentation,
+proprietary code or customer data is reproduced anywhere in this corpus.
 
 ## Work described
 

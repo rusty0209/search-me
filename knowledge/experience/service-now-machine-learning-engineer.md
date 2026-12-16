@@ -24,6 +24,7 @@ tags:
   - LLM serving
 related_docs:
   - experience.service-now-platform-engineering
+  - project.now-assist-search
   - project.query-rewrite
   - project.popularity-reranking
   - project.llm-relevance-labeling
@@ -36,8 +37,9 @@ attribution:
 
 # ServiceNow — Machine Learning Engineer
 
-San Diego, CA. June 2023 to September 2026. Search relevance and applied ML on the
-company's search stack, with an emphasis on ranking, query understanding and evaluation.
+San Diego, CA. June 2023 until employment ended on September 28, 2026. Search relevance
+and applied ML on the company's search stack, with an emphasis on ranking, query
+understanding and evaluation.
 
 ## Scope of the role
 
@@ -63,12 +65,19 @@ seniority, team size and reporting line are not stated here.
   JumpStart, and implemented the sliding-window LLM reranker described in arXiv:2304.09542.
 - Curated Router datasets, developed auto-evaluation metrics, and co-designed a unit test
   framework for end-to-end search components.
+- Worked on search and retrieval in association with Now Assist for Search; see
+  `project.now-assist-search` for what that association does and does not establish.
 
 ## Evidence status
 
 Everything on this page is user-provided résumé content. The 10% recall figure and the
 claim that the Q2Q metric is "now used" in evaluation are not corroborated by any supplied
 artifact; see `project.popularity-reranking` and `evaluation.rewrite-evaluation`.
+
+## Employment status
+
+The role ended on September 28, 2026. Any statement about current employment at this
+employer is out of date; see `narrative.known-gaps`.
 
 ## What is not claimed
 

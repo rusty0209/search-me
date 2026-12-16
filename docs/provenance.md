@@ -5,6 +5,7 @@
 | Source | Use |
 |---|---|
 | Background summary supplied by Rusty (2026-12-16) | Primary statement of experience, projects, stack, education |
+| Follow-up background enumeration supplied by Rusty (2026-12-16) | Product association (Now Assist for Search), employment end date, popularity signal field names, rewrite evaluation components, education |
 | Resume, November 2026 | Role dates, titles, technologies, project framing |
 | Popularity-Aware Reciprocal Rank Fusion paper (2026-10-14) | Method and reported experiment results; included in full under `knowledge/sources/papers/` |
 | Master project timeline 2023–2026 | Project scope details where they match the supplied summary |
@@ -39,11 +40,14 @@ keeps both, marks the resume framing `needs_evidence`, and does not reconcile th
 | `timeline.master-2023-2026` | `Master-Project-Timeline-2023-2026.pdf`, not indexed |
 | `github.listing.rusty0209` | Public repository listing inspected 2026-12-16, not indexed |
 | `source.popularity-rrf-paper` | The indexed paper under `knowledge/sources/papers/` |
+| `background.2026-12-16` | Follow-up background enumeration supplied by Rusty, not indexed separately |
 
 ## Corpus inventory
 
-Checked in at 24 documents and 119 chunks with the default `CHUNK_MAX_CHARS=1000` /
-`CHUNK_MIN_CHARS=200`. Claim mix at that revision: 16 `user_provided`, 6
-`needs_evidence`, 2 `verified` (the paper and the public-repository inventory). Every
+Checked in at 25 documents and 128 chunks with the default `CHUNK_MAX_CHARS=1000` /
+`CHUNK_MIN_CHARS=200`. Claim mix at that revision: 17 `user_provided`, 6
+`needs_evidence`, 2 `verified` (the paper and the public-repository inventory).
+Evidence grades: 15 `production`, 3 `personal`, 3 `coursework`, 2 `prototype`,
+1 `experiment`, 1 `reference`. Every
 document carries an `attribution.origin`; `python -m searchme_kb validate` reports load
 errors, duplicate documents and the claim-status tally without touching any store.

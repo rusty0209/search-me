@@ -40,6 +40,8 @@ the missing intent, and produce a query that stands alone.
 
 ## Approach
 
+- Compared classical query-reformulation approaches (lexical overlap and similarity-based
+  matching) against LLM-based rewriting.
 - Designed rewriting logic that conditions on conversation history.
 - Decided when prior context should be incorporated at all.
 - Distinguished follow-up questions, new intents, queries that need rewriting, and queries
@@ -56,8 +58,9 @@ than leaving the query alone.
 
 ## Measurement
 
-Evaluation is described separately in `evaluation.rewrite-evaluation`. The résumé states
-that a Q2Q metric and a rewrite microjudge were created during this work; that claim is
+Evaluation is described separately in `evaluation.rewrite-evaluation`, covering Q2Q
+metrics, a rewrite microjudge, prompt tuning and human labeling. The résumé states that a
+Q2Q metric and a rewrite microjudge were created during this work; that claim is
 user-provided.
 
 ## Scope boundary

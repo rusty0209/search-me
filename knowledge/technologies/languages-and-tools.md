@@ -60,9 +60,10 @@ and IR metrics implemented in Python.
 
 ## Platform-specific experience
 
-Enterprise search platform work: search profiles, knowledge and catalog sources, GenAI
-skills, search signal and telemetry data, and record/aggregate query APIs. Named internal
-identifiers are omitted from this knowledge base.
+Enterprise search platform work: AI Search, Now Assist for Search, search profiles,
+knowledge and catalog sources, GenAI skills, search signal and telemetry data, and
+record/aggregate query APIs. Product names are used; internal code, configuration and
+documentation are not reproduced.
 
 ## Gaps in the toolchain
 

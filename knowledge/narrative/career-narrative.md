@@ -12,6 +12,7 @@ tags:
   - career
 related_docs:
   - narrative.known-gaps
+  - project.now-assist-search
   - experience.service-now-ml-engineer
 attribution:
   origin: "Synthesis of the supplied résumé, master project timeline, and the author's paper"
@@ -38,6 +39,9 @@ Platform engineering first, then search relevance, then search ML and evaluation
   labeling workflow.
 - 2026: multi-source evaluation, LLM semantic judges, an experiment framework, query
   reformulation mining, and query-document signal mining.
+
+The product surface most of this work is associated with is Now Assist for Search,
+according to Rusty's own description. See `project.now-assist-search`.
 
 ## The through-line
 

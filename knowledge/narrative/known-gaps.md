@@ -39,6 +39,11 @@ knowledge base that only returns supporting evidence is a marketing site.
 - "Invented the Q2Q metric and a rewrite microjudge." The existence of the metric is
   plausibly supported by the timeline, but priority and adoption are unverified.
 
+## Time-sensitive facts
+
+The ServiceNow role ended on September 28, 2026. Documents dated after that point should
+not describe the role in the present tense.
+
 ## Areas with no supplied evidence
 
 - Shipped agentic or RAG systems. The closest items are LLM serving infrastructure and

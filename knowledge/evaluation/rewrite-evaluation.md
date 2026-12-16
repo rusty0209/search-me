@@ -35,6 +35,8 @@ document; the question is whether the rewrite preserved intent well enough to re
 - An LLM-based rewrite judge (a "microjudge") scoring rewrites against criteria.
 - Comparison of generated rewrites against reference rewrites on curated datasets.
 - Investigation of what counts as a "perfect rewrite".
+- Prompt tuning as an evaluation-driven loop: rewrite prompts changed, then re-scored.
+- Human labeling of rewrites, used alongside the automated judges.
 - Manual analysis of difficult and failed rewrite cases.
 
 ## Why query-to-query
