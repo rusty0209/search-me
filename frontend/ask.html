@@ -43,6 +43,7 @@
         <form id="ask-form" class="ask-composer">
           <label class="sr-only" for="ask-question">Ask a question about the public record</label>
           <textarea id="ask-question" placeholder="e.g. Where is production retrieval work documented, and which claims lack artifacts?" maxlength="2000" required></textarea>
+          <label class="ask-composer__note" for="ask-synthesize"><input type="checkbox" id="ask-synthesize"> Also write a model summary of the selected evidence (needs the server's local or hosted LLM; the cited passages stay the source of truth)</label>
           <div class="ask-composer__foot"><span class="ask-composer__note">Each investigation is independent; prior turns are not sent as context.</span><button class="btn btn--accent" id="ask-submit" type="submit">Investigate</button></div>
         </form>
         <div class="ask-suggestions" aria-label="Suggested investigations">

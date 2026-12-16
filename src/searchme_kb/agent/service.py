@@ -11,6 +11,7 @@ answer are exact passages selected from retrieved chunks.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Protocol
 
 from ..rag.grounding import INSUFFICIENT_ANSWER
@@ -48,10 +49,80 @@ _LABEL_PRIORITY = {"confirmed": 0, "reported": 1, "needs_evidence": 2}
 
 
 class InvestigationAgent:
-    def __init__(self, backend: SearchBackend) -> None:
+    def __init__(self, backend: SearchBackend, llm: Any | None = None) -> None:
+        self.llm = llm
         self.backend = backend
 
     def investigate(
+        self,
+        query: str,
+        *,
+        filters: RetrievalFilters | None = None,
+        top_k_per_question: int = 4,
+        max_subquestions: int = 6,
+        synthesize: bool = False,
+    ) -> dict[str, Any]:
+        result = self._investigate(
+            query,
+            filters=filters,
+            top_k_per_question=top_k_per_question,
+            max_subquestions=max_subquestions,
+        )
+        if synthesize:
+            result["model_synthesis"] = self._synthesize(query, result)
+            result["model"]["llm_used"] = result["model_synthesis"]["status"] == "ok"
+        return result
+
+    def _synthesize(self, query: str, result: dict[str, Any]) -> dict[str, Any]:
+        """Optional model-written summary of the already-selected evidence.
+
+        The deterministic investigation is always returned unchanged. This step goes through
+        the shared provider abstraction. If the provider is down the result carries an explicit
+        error; nothing is fabricated or silently substituted.
+        """
+        from ..rag.llm import LLMError
+
+        citations = result.get("citations") or []
+        if self.llm is None:
+            return {"status": "unavailable", "error": "no answer model is configured"}
+        if not citations:
+            return {"status": "skipped", "error": "no evidence was selected to summarize"}
+        passages = "\n\n".join(
+            f"[{index}] {c.get('title', '')} ({c.get('locator') or c.get('section_heading') or ''})\n"
+            f"{c.get('passage', '')}"
+            for index, c in enumerate(citations, start=1)
+        )
+        system = (
+            "You summarize evidence for a recruiter-facing knowledge base. Use only the numbered "
+            "passages. Cite every factual sentence with its number in square brackets, such as [1]. "
+            "Do not add facts, metrics or responsibilities that the passages do not state. "
+            "Keep coursework, prototypes and production work distinct. If the passages do not "
+            "answer the question, say so plainly."
+        )
+        user = f"QUESTION:\n{query}\n\nPASSAGES:\n{passages}\n\nWrite a short, cited summary."
+        try:
+            response = self.llm.complete(system=system, user=user)
+        except LLMError as exc:
+            return {"status": "unavailable", "error": str(exc)}
+
+        used = {int(n) for n in re.findall(r"\[(\d{1,3})\]", response.text)}
+        if not used or any(n < 1 or n > len(citations) for n in used):
+            return {
+                "status": "withheld_unverified",
+                "error": "the model's summary was withheld because its citations did not match the evidence",
+                "provider": response.provider,
+                "model": response.model,
+            }
+        return {
+            "status": "ok",
+            "text": response.text,
+            "provider": response.provider,
+            "model": response.model,
+            "cited_chunk_ids": [citations[n - 1]["chunk_id"] for n in sorted(used)],
+            "note": "Model-written summary. The cited passages above are the source of truth.",
+        }
+
+    def _investigate(
         self,
         query: str,
         *,

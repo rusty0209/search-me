@@ -100,3 +100,5 @@ class AgentInvestigateRequest(BaseModel):
     filters: FilterModel | None = None
     top_k_per_question: int = Field(default=4, ge=1, le=10)
     max_subquestions: int = Field(default=6, ge=1, le=10)
+    # Opt in to a model-written summary of the selected evidence (needs a configured LLM).
+    synthesize: bool = False

@@ -78,7 +78,10 @@ class Settings:
     allow_private: bool = False
 
     # Answer generation
-    llm_provider: str = "openai-compatible"
+    # "ollama" (local, no key) or "openai_compatible" ("openai-compatible" also accepted).
+    llm_provider: str = "openai_compatible"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:7b"
     llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
@@ -175,7 +178,9 @@ class Settings:
             partial_term_coverage=_float("PARTIAL_TERM_COVERAGE", 0.6),
             min_citation_overlap=_float("MIN_CITATION_OVERLAP", 0.0),
             allow_private=_bool("ALLOW_PRIVATE_DOCUMENTS", False),
-            llm_provider=os.environ.get("LLM_PROVIDER", "openai-compatible"),
+            llm_provider=os.environ.get("LLM_PROVIDER", "openai_compatible"),
+            ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
+            ollama_model=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
             llm_base_url=os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1"),
             llm_api_key=os.environ.get("LLM_API_KEY", ""),
             llm_model=os.environ.get("LLM_MODEL", "gpt-4o-mini"),

@@ -31,6 +31,12 @@ class LLMResponse:
 
 
 class LLMClient(Protocol):
+    """Answer-model provider. Implementations: Ollama, OpenAI-compatible, unavailable.
+
+    Callers (``/api/ask``, the agent's optional synthesis step) depend only on this
+    protocol; credentials never leave the concrete client.
+    """
+
     model: str
     provider: str
 
@@ -43,19 +49,180 @@ class LLMClient(Protocol):
         max_tokens: int | None = None,
     ) -> LLMResponse: ...
 
+    def status(self) -> dict[str, Any]:
+        """Reachability report. Must not raise and must not contain secrets."""
+        ...
+
+
+PROVIDER_ALIASES = {
+    "ollama": "ollama",
+    "openai_compatible": "openai_compatible",
+    "openai-compatible": "openai_compatible",
+    "openai": "openai_compatible",
+    "": "none",
+    "none": "none",
+    "disabled": "none",
+}
+
+
+def canonical_provider(name: str) -> str:
+    """Normalize a configured provider name, or return it unchanged if unknown."""
+    key = (name or "").strip().lower()
+    return PROVIDER_ALIASES.get(key, key)
+
+
+def _redact(text: str, secret: str) -> str:
+    return text.replace(secret, "[redacted]") if secret else text
+
 
 class UnavailableLLM:
     model = "none"
     provider = "none"
 
+    def __init__(self, reason: str = "") -> None:
+        self.reason = reason or "answer model is not configured; set LLM_PROVIDER"
+
     def complete(self, **_: Any) -> LLMResponse:
-        raise LLMError("answer model is not configured; set LLM_PROVIDER and LLM_MODEL")
+        raise LLMError(self.reason)
+
+    def status(self) -> dict[str, Any]:
+        return {"provider": self.provider, "model": self.model, "configured": False,
+                "reachable": False, "detail": self.reason}
+
+
+def _get_json(url: str, timeout: float, headers: dict[str, str] | None = None) -> tuple[int, Any]:
+    request = urllib.request.Request(url, headers=headers or {}, method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read().decode("utf-8", "replace")
+            status = response.status
+    except urllib.error.HTTPError as exc:
+        return exc.code, None
+    try:
+        return status, json.loads(raw)
+    except ValueError:
+        return status, None
+
+
+class OllamaClient:
+    """Local inference through Ollama's ``/api/chat`` endpoint. No API key is used."""
+
+    provider = "ollama"
+
+    def __init__(
+        self,
+        *,
+        base_url: str = "http://localhost:11434",
+        model: str = "qwen2.5:7b",
+        timeout: float = 30.0,
+        temperature: float = 0.0,
+        max_tokens: int = 700,
+    ) -> None:
+        if not model:
+            raise ValueError("OLLAMA_MODEL is required")
+        self.base_url = (base_url or "http://localhost:11434").rstrip("/")
+        self.model = model
+        self.timeout = timeout
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+
+    def _hint(self) -> str:
+        return f"start Ollama (`ollama serve`) and run `ollama pull {self.model}`"
+
+    def complete(
+        self,
+        *,
+        system: str,
+        user: str,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> LLMResponse:
+        payload = {
+            "model": self.model,
+            "stream": False,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "options": {
+                "temperature": self.temperature if temperature is None else temperature,
+                "num_predict": self.max_tokens if max_tokens is None else max_tokens,
+            },
+        }
+        request = urllib.request.Request(
+            f"{self.base_url}/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                body = response.read().decode("utf-8")
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:200]
+            if exc.code == 404:
+                raise LLMError(
+                    f"Ollama model '{self.model}' was not found; run `ollama pull {self.model}`"
+                ) from exc
+            raise LLMError(f"Ollama request failed with HTTP {exc.code}: {detail}") from exc
+        except TimeoutError as exc:
+            raise LLMError(
+                f"Ollama did not answer within {self.timeout:g}s; raise LLM_TIMEOUT_SECONDS "
+                "or use a smaller model"
+            ) from exc
+        except (urllib.error.URLError, OSError) as exc:
+            if isinstance(getattr(exc, "reason", None), TimeoutError):
+                raise LLMError(
+                    f"Ollama did not answer within {self.timeout:g}s; raise LLM_TIMEOUT_SECONDS"
+                ) from exc
+            raise LLMError(f"Ollama is not reachable at {self.base_url}; {self._hint()}") from exc
+
+        try:
+            data = json.loads(body)
+        except ValueError as exc:
+            raise LLMError("Ollama returned a response that is not valid JSON") from exc
+        if isinstance(data, dict) and data.get("error"):
+            raise LLMError(f"Ollama reported an error: {str(data['error'])[:200]}")
+        try:
+            content = data["message"]["content"]
+        except (KeyError, TypeError) as exc:
+            raise LLMError("Ollama returned a response without message content") from exc
+        if not isinstance(content, str) or not content.strip():
+            raise LLMError("Ollama returned empty content")
+        usage = {
+            key: data[key]
+            for key in ("prompt_eval_count", "eval_count", "total_duration")
+            if isinstance(data.get(key), int)
+        }
+        return LLMResponse(
+            text=content.strip(),
+            model=str(data.get("model") or self.model),
+            provider=self.provider,
+            usage=usage,
+            finish_reason=data.get("done_reason"),
+        )
+
+    def status(self) -> dict[str, Any]:
+        base = {"provider": self.provider, "model": self.model, "configured": True}
+        try:
+            code, data = _get_json(f"{self.base_url}/api/tags", min(self.timeout, 3.0))
+        except Exception:
+            return {**base, "reachable": False, "model_available": None,
+                    "detail": f"Ollama is not reachable; {self._hint()}"}
+        if code != 200 or not isinstance(data, dict):
+            return {**base, "reachable": False, "model_available": None,
+                    "detail": f"Ollama answered HTTP {code} to the status probe"}
+        names = {str(m.get("name", "")) for m in data.get("models", []) if isinstance(m, dict)}
+        wanted = self.model if ":" in self.model else f"{self.model}:latest"
+        available = wanted in names
+        detail = "ok" if available else f"model not installed; run `ollama pull {self.model}`"
+        return {**base, "reachable": True, "model_available": available, "detail": detail}
 
 
 class OpenAICompatibleClient:
     """Small OpenAI-compatible chat-completions client using the standard library."""
 
-    provider = "openai-compatible"
+    provider = "openai_compatible"
 
     def __init__(
         self,
@@ -106,9 +273,10 @@ class OpenAICompatibleClient:
                 body = response.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:300]
+            detail = _redact(detail, self._api_key)
             raise LLMError(f"LLM request failed with HTTP {exc.code}: {detail}") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise LLMError(f"LLM request failed: {exc}") from exc
+            raise LLMError(f"LLM request failed: {_redact(str(exc), self._api_key)}") from exc
 
         try:
             data = json.loads(body)
@@ -127,9 +295,37 @@ class OpenAICompatibleClient:
         )
 
 
+    def status(self) -> dict[str, Any]:
+        base = {"provider": self.provider, "model": self.model, "configured": True,
+                "api_key_configured": bool(self._api_key)}
+        headers = {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
+        try:
+            code, _ = _get_json(f"{self.base_url}/models", min(self.timeout, 3.0), headers)
+        except Exception:
+            return {**base, "reachable": False, "detail": "endpoint is not reachable"}
+        if code in (401, 403):
+            return {**base, "reachable": True, "detail": "endpoint reachable but rejected the credentials"}
+        if code >= 500:
+            return {**base, "reachable": False, "detail": f"endpoint answered HTTP {code}"}
+        return {**base, "reachable": True, "detail": "ok"}
+
+
 def build_llm(settings: Settings) -> LLMClient:
-    if settings.llm_provider.strip().lower() in {"", "none", "disabled"}:
+    provider = canonical_provider(settings.llm_provider)
+    if provider == "none":
         return UnavailableLLM()
+    if provider == "ollama":
+        return OllamaClient(
+            base_url=settings.ollama_base_url,
+            model=settings.ollama_model,
+            timeout=settings.llm_timeout_seconds,
+            temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens,
+        )
+    if provider != "openai_compatible":
+        return UnavailableLLM(
+            f"unsupported LLM_PROVIDER '{settings.llm_provider[:40]}'; use 'ollama' or 'openai_compatible'"
+        )
     return OpenAICompatibleClient(
         base_url=settings.llm_base_url,
         model=settings.llm_model,

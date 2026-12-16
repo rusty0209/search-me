@@ -46,6 +46,8 @@ documented in [`.env.example`](.env.example) and in DEPLOYMENT.md. After any dep
 - Dense retrieval through Qdrant and sparse retrieval through an in-process BM25 index.
 - Weighted reciprocal rank fusion of dense, sparse and optional rewrite result lists.
 - Optional LLM query rewriting, with non-fatal fallback to the original query.
+- Pluggable answer model (`LLM_PROVIDER`): `ollama` for local inference with no API key, or
+  `openai_compatible` for hosted and self-hosted endpoints. See "Local LLM with Ollama" below.
 - Optional cross-encoder reranking of the fused candidate head.
 - Context selection with an approximate token budget, per-document cap and truncation.
 - OpenAI-compatible chat-completions client; credentials stay server-side.
@@ -100,6 +102,28 @@ enabled when at least one origin is configured.
 `/api/agent/investigate` returns `answer`, `citations`, `confirmed_facts`,
 `reported_claims`, `interpretations`, `assessment`, `evidence`, `trace` and `model`.
 See [`docs/agent-workflow.md`](docs/agent-workflow.md) for the status and trace fields.
+
+## Local LLM with Ollama
+
+Search, projects and sources never call an LLM. `/api/ask` and the agent's optional model
+summary do, through a provider abstraction (`src/searchme_kb/rag/llm.py`).
+
+```bash
+ollama serve &              # if it is not already running
+ollama pull qwen2.5:7b
+export LLM_PROVIDER=ollama OLLAMA_BASE_URL=http://localhost:11434 OLLAMA_MODEL=qwen2.5:7b
+uvicorn searchme_kb.api.app:app --port 8000
+curl localhost:8000/api/llm/status   # provider, model, reachable, model_available
+```
+
+No `LLM_API_KEY` is needed. For hosted or self-hosted OpenAI-compatible servers set
+`LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL`, `LLM_MODEL` and optionally `LLM_API_KEY`.
+`POST /api/agent/investigate` accepts `"synthesize": true` to add a citation-checked
+`model_synthesis` next to the deterministic result. If the model is down, `/api/ask` returns
+503 with a message such as "Ollama is not reachable ... run `ollama pull qwen2.5:7b`", the
+agent reports `model_synthesis.status = "unavailable"`, and the Ask page shows the error
+instead of demo content. `/api/search` is unaffected. Automated tests use a stub Ollama
+server, so no model is needed to run them; they do not show how a real model answers.
 
 ## Frontend
 

@@ -189,7 +189,7 @@ def create_app(
     app.state.settings = settings
     app.state.metrics = metrics
     app.state.service = service
-    agent = InvestigationAgent(service)
+    agent = InvestigationAgent(service, llm=service.llm)
     app.state.agent = agent
 
     def filters_for(request: SearchRequest) -> RetrievalFilters | None:
@@ -229,6 +229,7 @@ def create_app(
                 filters=request.filters.to_filters() if request.filters else None,
                 top_k_per_question=request.top_k_per_question,
                 max_subquestions=request.max_subquestions,
+                synthesize=request.synthesize,
             )
         except Exception as exc:
             raise _service_error(exc, production=production) from exc
@@ -319,6 +320,15 @@ def create_app(
             payload.pop("llm", None)
         status_code = 200 if payload.get("status") == "ok" else 503
         return JSONResponse(status_code=status_code, content=payload)
+
+    @app.get("/api/llm/status")
+    def llm_status() -> dict[str, Any]:
+        """Answer-model provider and reachability. Search does not depend on it."""
+        report = service.llm_status()
+        report.pop("api_key_configured", None)
+        if production and not report.get("reachable"):
+            report["detail"] = "answer model unavailable"
+        return report
 
     @app.get("/api/metrics")
     def metrics_endpoint(authorization: str | None = Header(default=None)) -> dict[str, Any]:

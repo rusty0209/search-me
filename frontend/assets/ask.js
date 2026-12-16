@@ -5,6 +5,7 @@
   const form = document.getElementById("ask-form");
   const input = document.getElementById("ask-question");
   const submit = document.getElementById("ask-submit");
+  const synth = document.getElementById("ask-synthesize");
   const conversation = document.getElementById("conversation");
   const initial = document.getElementById("ask-initial");
   if (!form || !input || !conversation) return;
@@ -168,6 +169,23 @@
     return '<section class="answer-section" aria-labelledby="citations-heading"><div class="answer-section__head"><h3 id="citations-heading">Citations <span class="muted">' + citations.length + "</span></h3></div><div class=\"citation-list\">" + citations.map(citationCard).join("") + "</div></section>";
   }
 
+  function synthesisHtml(data) {
+    const synth = data.model_synthesis;
+    if (!synth) return "";
+    if (synth.status === "ok") {
+      return '<section class="answer-body" aria-label="Model summary"><h4>Model summary</h4><p>' + S.escapeHtml(synth.text || "") + '</p><p class="muted">Written by ' + S.escapeHtml((synth.provider || "model") + " / " + (synth.model || "")) + '. ' + S.escapeHtml(synth.note || "") + "</p></section>";
+    }
+    const reason = synth.status === "skipped" ? "Skipped" : synth.status === "withheld_unverified" ? "Summary withheld" : "Model summary unavailable";
+    return '<div class="status-banner status-banner--error" role="alert"><div><strong>' + reason + ".</strong> " + S.escapeHtml(synth.error || "The answer model did not respond.") + " The evidence investigation above is unaffected; no summary was generated.</div></div>";
+  }
+
+  function apiErrorHtml(error) {
+    const body = error && error.payload || {};
+    const message = (body.error && body.error.message) || (typeof body.detail === "string" ? body.detail : "") || "The API returned an error.";
+    const requestId = body.error && body.error.request_id;
+    return '<div class="assistant-head"><div class="assistant-head__title">Request failed</div></div><div class="assistant-body"><div class="status-banner status-banner--error" role="alert"><div><strong>The API answered with an error (HTTP ' + S.escapeHtml(String(error.status)) + ").</strong> " + S.escapeHtml(message) + (requestId ? " Request ID: " + S.escapeHtml(requestId) + "." : "") + " No answer was generated, and no demo content is shown in its place.</div></div></div>";
+  }
+
   function agentHtml(data) {
     const citations = Array.isArray(data.citations) ? data.citations : [];
     const counts = data.counts || {};
@@ -178,6 +196,7 @@
       "</div></div><div class=\"assistant-body\">" +
       sufficiency(data) +
       '<div class="answer-body">' + answerHtml(data.answer, citations) + "</div>" +
+      synthesisHtml(data) +
       assessmentHtml(data) +
       citationsHtml(citations) +
       traceHtml(data) +
@@ -263,15 +282,21 @@
     try {
       const payload = await S.requestJson("/api/agent/investigate", {
         method: "POST",
-        body: { query: question },
-        timeout: 60000
+        body: { query: question, synthesize: !!(synth && synth.checked) },
+        timeout: 120000
       });
       loading.remove();
       addAssistantHtml(agentHtml(payload));
     } catch (error) {
-      S.setApiState("demo", "Demo corpus");
       loading.remove();
-      addAssistantHtml(demoHtml(question));
+      if (error && error.status) {
+        // The API is up but refused or failed the request (for example 503 when the LLM is
+        // down, 422, or 429). Show the real reason; never substitute demo content.
+        addAssistantHtml(apiErrorHtml(error));
+      } else {
+        S.setApiState("demo", "Demo corpus");
+        addAssistantHtml(demoHtml(question));
+      }
     } finally {
       submit.disabled = false;
       input.removeAttribute("aria-busy");

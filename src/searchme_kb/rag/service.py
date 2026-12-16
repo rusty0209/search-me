@@ -529,6 +529,32 @@ class RAGService:
         detail["chunks"] = [record.public_dict() for record in chunks]
         return detail
 
+    def llm_status(self, *, max_age: float = 10.0) -> dict[str, Any]:
+        """Configured answer provider and whether it is reachable. Never includes secrets.
+
+        Cached briefly so a public status endpoint cannot be used to hammer the provider.
+        """
+        now = time.monotonic()
+        cached = getattr(self, "_llm_status_cache", None)
+        if cached and now - cached[0] < max_age:
+            return dict(cached[1])
+        probe = getattr(self.llm, "status", None)
+        try:
+            report = dict(probe()) if callable(probe) else {
+                "provider": getattr(self.llm, "provider", None),
+                "model": getattr(self.llm, "model", None),
+                "configured": True,
+                "reachable": None,
+                "detail": "provider does not support status checks",
+            }
+        except Exception:
+            report = {"provider": getattr(self.llm, "provider", None),
+                      "model": getattr(self.llm, "model", None),
+                      "configured": True, "reachable": False, "detail": "status check failed"}
+        report["search_available"] = True  # search and retrieval never call the LLM
+        self._llm_status_cache = (now, report)
+        return dict(report)
+
     def health(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "status": "ok",
@@ -542,10 +568,11 @@ class RAGService:
                 "rerank_enabled": self.settings.rerank_enabled,
                 "query_rewrite_enabled": self.settings.query_rewrite_enabled,
             },
+            # Configuration only: health never probes the LLM, so it cannot hang on Ollama.
+            # Use llm_status() / GET /api/llm/status for reachability.
             "llm": {
-                "provider": self.settings.llm_provider,
-                "model": self.settings.llm_model,
-                "api_key_configured": bool(self.settings.llm_api_key),
+                "provider": getattr(self.llm, "provider", None),
+                "model": getattr(self.llm, "model", None),
             },
         }
         try:

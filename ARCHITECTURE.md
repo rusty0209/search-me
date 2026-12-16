@@ -12,7 +12,7 @@ Render web service (FastAPI, uvicorn)
    │  RAG service: hybrid retrieval, grounding, optional LLM
    ├──► Qdrant Cloud (persistent vectors and payloads)
    ├──► SQLite ledger in /tmp (ephemeral, rebuildable)
-   └──► optional OpenAI-compatible LLM endpoint (server-side key only)
+   └──► optional LLM provider: Ollama (local, no key) or OpenAI-compatible (server-side key)
 ```
 
 The knowledge corpus lives in `knowledge/` in Git, which is the source of truth. Qdrant is a
@@ -86,4 +86,4 @@ Qdrant collection dimension must match `EMBEDDING_DIM`; changing the embedder ne
 - Metrics are per process and reset on restart.
 - Free plan cold starts take about a minute, during which the frontend may show its demo
   corpus fallback.
-- Search, project and source endpoints need no LLM. Answer generation (`/api/ask`, the agent's model step) needs an OpenAI-compatible `LLM_API_KEY`; without one those calls return an error from the API's error envelope. No live LLM call has been verified in this deployment work.
+- Search, project and source endpoints need no LLM and keep working when the LLM is down. Answer generation (`/api/ask`) and the agent's optional summary (`synthesize: true`) use the `LLMClient` abstraction in `rag/llm.py` (`ollama` or `openai_compatible`). When the provider is unreachable, `/api/ask` returns 503 with an actionable message, and the agent still returns its deterministic investigation with `model_synthesis.status = "unavailable"`; neither substitutes generated text. The agent's default synthesis is deterministic and extractive. A model summary is opt-in, citation-checked, and withheld if its citations do not match the selected evidence.
