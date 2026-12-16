@@ -1,0 +1,19 @@
+{
+  "doc_id": "source.popularity-rrf-paper",
+  "title": "Improving Search Ranking with Popularity-Aware Reciprocal Rank Fusion",
+  "doc_type": "source_document",
+  "evidence_grade": "reference",
+  "claim_status": "verified",
+  "visibility": "public",
+  "version": "1.0.0",
+  "updated_at": "2026-10-14",
+  "period": "2026-10-14",
+  "technologies": ["Reciprocal Rank Fusion", "popularity signals", "Recall@K"],
+  "tags": ["paper", "ranking", "rrf"],
+  "related_docs": ["project.popularity-reranking", "project.rrf-hybrid-search"],
+  "attribution": {
+    "origin": "Author manuscript dated October 14, 2026, supplied by Rusty Parker",
+    "derived_from": ["Popularity-Aware-Reciprocal-Rank-Fusion.pdf"]
+  },
+  "notes": "Verbatim source document. Values in its tables should be read from the PDF, not restated from memory."
+}
