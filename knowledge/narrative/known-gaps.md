@@ -5,7 +5,7 @@ doc_type: narrative
 evidence_grade: personal
 claim_status: needs_evidence
 visibility: public
-version: "1.0.0"
+version: "1.0.1"
 updated_at: "2026-12-16"
 tags:
   - gaps
@@ -21,6 +21,7 @@ attribution:
     - resume.nov-2026
     - timeline.master-2023-2026
     - source.popularity-rrf-paper
+    - background.2026-12-16
 ---
 
 # Known Gaps and Evidence Status

@@ -115,3 +115,34 @@ def test_known_gaps_document_is_retrievable(corpus):
     gaps = [doc for doc in corpus if doc.doc_id == "narrative.known-gaps"]
     assert len(gaps) == 1
     assert gaps[0].meta.claim_status == "needs_evidence"
+
+
+def test_evidence_grades_separate_production_from_experiment_and_coursework(corpus):
+    by_id = {doc.doc_id: doc for doc in corpus}
+    assert by_id["experience.service-now-ml-engineer"].meta.evidence_grade == "production"
+    assert by_id["project.sliding-window-reranker"].meta.evidence_grade == "experiment"
+    assert by_id["project.llm-model-serving"].meta.evidence_grade == "prototype"
+    assert by_id["education.cornell-university"].meta.evidence_grade == "coursework"
+
+
+def test_every_project_has_unique_id_period_and_technologies(corpus):
+    projects = [doc for doc in corpus if doc.meta.doc_type == "project"]
+    assert projects
+    ids = [doc.doc_id for doc in projects]
+    assert len(ids) == len(set(ids))
+    for doc in projects:
+        assert doc.meta.period, doc.doc_id
+        assert doc.meta.technologies, doc.doc_id
+
+
+def test_background_sourced_documents_cite_the_background_label(corpus):
+    required = {
+        "experience.service-now-ml-engineer",
+        "evaluation.rewrite-evaluation",
+        "project.query-rewrite",
+        "project.popularity-reranking",
+        "project.now-assist-search",
+    }
+    by_id = {doc.doc_id: doc for doc in corpus}
+    for doc_id in required:
+        assert "background.2026-12-16" in by_id[doc_id].meta.derived_from, doc_id

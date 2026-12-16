@@ -5,7 +5,7 @@ doc_type: project
 evidence_grade: production
 claim_status: needs_evidence
 visibility: public
-version: "1.0.0"
+version: "1.0.1"
 updated_at: "2026-12-16"
 period: "Late 2025 – 2026"
 technologies:
@@ -28,6 +28,7 @@ attribution:
     - resume.nov-2026
     - timeline.master-2023-2026
     - source.popularity-rrf-paper
+    - background.2026-12-16
 ---
 
 # Popularity and Freshness Search Re-ranking

@@ -5,7 +5,7 @@ doc_type: evaluation
 evidence_grade: production
 claim_status: needs_evidence
 visibility: public
-version: "1.0.0"
+version: "1.0.1"
 updated_at: "2026-12-16"
 technologies:
   - Python
@@ -22,6 +22,7 @@ attribution:
   derived_from:
     - resume.nov-2026
     - timeline.master-2023-2026
+    - background.2026-12-16
 ---
 
 # Evaluation Methodologies: Query Rewrite and Q2Q
