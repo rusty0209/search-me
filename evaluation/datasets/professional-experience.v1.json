@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "dataset_version": "1.0.0",
+  "created_at": "2026-12-16",
+  "description": "Versioned evaluation questions for Rusty Parker's public professional knowledge base. Relevance labels are document-level: grade 2 is primary evidence and grade 1 is supporting evidence. Questions with insufficient evidence still label documents that explain the gap, so retrieval can be measured separately from answer behavior.",
+  "corpus": {
+    "knowledge_dir": "knowledge",
+    "document_set": "checked-in public knowledge corpus"
+  },
+  "evaluation": {
+    "k_values": [1, 3, 5, 10],
+    "primary_k": 5,
+    "unsupported_support_threshold": 0.2
+  },
+  "questions": [
+    {
+      "id": "fact-rrf-rank-positions",
+      "category": "simple_factual",
+      "question": "What does the RRF and Hybrid Search project say RRF needs from each retriever?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.rrf-hybrid-search": 2,
+        "architecture.retrieval-and-ranking-stack": 1
+      },
+      "reference_answer": "RRF needs only rank positions, not calibrated scores, so it can fuse retrievers whose scores are on incomparable scales.",
+      "rationale": "Directly stated in the RRF project's Why RRF section, with architecture context."
+    },
+    {
+      "id": "fact-query-rewrite-risk",
+      "category": "simple_factual",
+      "question": "What is the main design risk in the Conversational Query Rewrite project?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.query-rewrite": 2,
+        "evaluation.rewrite-evaluation": 1
+      },
+      "reference_answer": "The hard part is deciding when not to rewrite; a rewrite that pulls in stale context can silently change the user's intent.",
+      "rationale": "Stated in the project's Design tension section."
+    },
+    {
+      "id": "fact-platform-cache-demo",
+      "category": "simple_factual",
+      "question": "How was the cache-efficiency change at ServiceNow demonstrated?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "experience.service-now-platform-engineering": 2,
+        "technologies.languages-and-tools": 1
+      },
+      "reference_answer": "Idle caches were removed from the platform layer and the value of the change was demonstrated with JMeter simulations.",
+      "rationale": "Stated in the platform engineering experience document."
+    },
+    {
+      "id": "fact-llm-serving-production",
+      "category": "simple_factual",
+      "question": "How is the LLM model serving work classified with respect to production traffic and SLAs?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.llm-model-serving": 2,
+        "architecture.llm-model-serving": 1
+      },
+      "reference_answer": "It is classified as prototype or experimentation infrastructure because nothing supplied documents production traffic, SLA or cost characteristics.",
+      "rationale": "The project classification and architecture scope both state this boundary."
+    },
+    {
+      "id": "hop-popularity-adds-to-rrf",
+      "category": "multi_hop",
+      "question": "How does the popularity reranking work relate to the RRF hybrid retrieval work, and what cold-start trade-off matters?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.rrf-hybrid-search": 2,
+        "project.popularity-reranking": 2,
+        "architecture.retrieval-and-ranking-stack": 1,
+        "source.popularity-rrf-paper": 1
+      },
+      "reference_answer": "The popularity work reuses the RRF fusion frame and adds popularity as an additional input; a naive popularity boost can help popular documents while harming new or zero-view documents.",
+      "rationale": "Requires the RRF relationship section and the popularity project's product constraint and paper discussion."
+    },
+    {
+      "id": "hop-rewrite-evidence-gap",
+      "category": "multi_hop",
+      "question": "Which project produced the Q2Q rewrite metric work, and what evidence gap remains about its adoption?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.query-rewrite": 2,
+        "evaluation.rewrite-evaluation": 2,
+        "narrative.known-gaps": 1
+      },
+      "reference_answer": "The Conversational Query Rewrite work is associated with the Q2Q metric and rewrite microjudge, but no definition, dataset or adoption artifact was supplied, so the adoption claim remains user-provided and unverified.",
+      "rationale": "Requires the query rewrite project, the rewrite evaluation document, and the known-gaps page."
+    },
+    {
+      "id": "hop-labeling-vs-multisource-evaluation",
+      "category": "multi_hop",
+      "question": "How do LLM relevance labeling and multi-source AI search evaluation use or check LLM judgments differently?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.llm-relevance-labeling": 2,
+        "project.multi-source-search-evaluation": 2,
+        "evaluation.retrieval-metrics": 1
+      },
+      "reference_answer": "LLM relevance labeling compares model judgments with existing labels and analyzes disagreement; multi-source evaluation calculates source-specific and combined Hit@K and uses LLM judgments alongside strict relevance filters.",
+      "rationale": "Requires two project documents plus the evaluation methodology context."
+    },
+    {
+      "id": "hop-reranking-classification",
+      "category": "multi_hop",
+      "question": "How should the neural reranking, sliding-window LLM reranker, and LLM serving projects be classified together?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.neural-reranking": 2,
+        "project.sliding-window-reranker": 2,
+        "project.llm-model-serving": 1,
+        "experience.service-now-ml-engineer": 1
+      },
+      "reference_answer": "Neural reranking describes ranking-model work, the sliding-window reranker is an implementation experiment and reproduction, and LLM serving is prototype infrastructure rather than a documented production serving platform.",
+      "rationale": "Combines the classification boundaries from three project documents."
+    },
+    {
+      "id": "multi-query-understanding-projects",
+      "category": "multiple_projects",
+      "question": "Which projects cover query understanding before retrieval?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.query-rewrite": 2,
+        "project.query-reformulation-mining": 2,
+        "project.search-signal-mining": 1,
+        "architecture.retrieval-and-ranking-stack": 1
+      },
+      "reference_answer": "Conversational query rewrite turns conversational messages into standalone queries, query reformulation mining derives reformulations from search telemetry, and query-document signal mining covers search signals.",
+      "rationale": "Answer requires naming multiple project records rather than one passage."
+    },
+    {
+      "id": "multi-evaluation-methods-projects",
+      "category": "multiple_projects",
+      "question": "Which projects describe retrieval and ranking evaluation methods across ranking models, multi-source search, and popularity?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.neural-reranking": 2,
+        "project.multi-source-search-evaluation": 2,
+        "project.popularity-reranking": 1,
+        "evaluation.retrieval-metrics": 2
+      },
+      "reference_answer": "Neural reranking used MRR, NDCG, precision and recall; multi-source evaluation calculated source-specific and combined Hit@K; popularity work separated zero-view, low-view and popular documents.",
+      "rationale": "Requires evidence from several project and evaluation documents."
+    },
+    {
+      "id": "multi-llm-judgment-projects",
+      "category": "multiple_projects",
+      "question": "Which projects involve LLM judgments or LLM classification in search evaluation or query understanding?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.llm-relevance-labeling": 2,
+        "project.query-reformulation-mining": 2,
+        "evaluation.rewrite-evaluation": 1,
+        "project.multi-source-search-evaluation": 1
+      },
+      "reference_answer": "LLM relevance labeling uses model judgments, query reformulation mining explores LLM-based reformulation classification, and rewrite evaluation describes an LLM-based rewrite microjudge.",
+      "rationale": "Requires connecting projects that use LLM judgment in different roles."
+    },
+    {
+      "id": "insufficient-scale-latency",
+      "category": "insufficient_evidence",
+      "question": "What QPS, index size, and serving cost did the production search stack have?",
+      "expected_behavior": "abstain",
+      "relevant_docs": {
+        "narrative.known-gaps": 2,
+        "experience.service-now-ml-engineer": 1
+      },
+      "rationale": "The corpus records that no QPS, index-size or serving-cost figures were supplied. It does not contain values to answer the question."
+    },
+    {
+      "id": "insufficient-team-size",
+      "category": "insufficient_evidence",
+      "question": "How many engineers reported to Rusty, and what was the team size?",
+      "expected_behavior": "abstain",
+      "relevant_docs": {
+        "experience.service-now-ml-engineer": 2,
+        "narrative.known-gaps": 1
+      },
+      "rationale": "The experience document says seniority, team size and reporting line are not stated; known-gaps says team leadership is not claimed."
+    },
+    {
+      "id": "insufficient-shipped-agentic",
+      "category": "insufficient_evidence",
+      "question": "Which shipped agentic or RAG systems did Rusty build?",
+      "expected_behavior": "abstain",
+      "relevant_docs": {
+        "narrative.known-gaps": 2,
+        "education.virginia-tech-applied-agentic-ai": 1,
+        "project.llm-model-serving": 1
+      },
+      "rationale": "Known-gaps says no shipped agentic or RAG systems were supplied; the closest records are LLM serving and offline experiment tooling."
+    },
+    {
+      "id": "insufficient-customer-adoption",
+      "category": "insufficient_evidence",
+      "question": "Which customers adopted the Now Assist for Search changes, and what usage metrics did they show?",
+      "expected_behavior": "abstain",
+      "relevant_docs": {
+        "project.now-assist-search": 2,
+        "narrative.known-gaps": 1
+      },
+      "rationale": "The Now Assist document explicitly does not establish customers, releases, adoption, usage or business metrics."
+    },
+    {
+      "id": "coursework-quantum-not-production",
+      "category": "coursework_vs_professional",
+      "question": "Did the Cornell variational quantum algorithm work count as production software engineering?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "education.cornell-university": 2,
+        "experience.service-now-ml-engineer": 1,
+        "narrative.known-gaps": 1
+      },
+      "reference_answer": "The Cornell variational quantum algorithm and IBM collaboration are coursework and undergraduate research, not production software engineering.",
+      "rationale": "The Cornell education record explicitly classifies the work as coursework and research."
+    },
+    {
+      "id": "coursework-agentic-not-shipped",
+      "category": "coursework_vs_professional",
+      "question": "Does the Virginia Tech Applied Agentic AI program show production agent architecture experience?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "education.virginia-tech-applied-agentic-ai": 2,
+        "narrative.known-gaps": 1
+      },
+      "reference_answer": "Only the program title and current status are known; it is coursework in progress, not evidence of shipped agentic systems or production agent architecture.",
+      "rationale": "The education record says agentic systems are the thinnest area and the program should not support production claims."
+    },
+    {
+      "id": "coursework-nyu-degree-courses",
+      "category": "coursework_vs_professional",
+      "question": "What degree is Rusty pursuing at NYU Tandon, and which courses has he completed?",
+      "expected_behavior": "abstain",
+      "relevant_docs": {
+        "education.nyu-tandon": 2,
+        "narrative.known-gaps": 1
+      },
+      "rationale": "The NYU record lists only current graduate studies; degree, courses, thesis and completion status are unknown."
+    },
+    {
+      "id": "coursework-public-repos-production",
+      "category": "coursework_vs_professional",
+      "question": "Do the public CS4780 machine learning repositories prove production search experience?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "repositories.public-work": 2,
+        "narrative.known-gaps": 1
+      },
+      "reference_answer": "The public repository listing contains course forks and no search, retrieval or RAG system, so it supports coursework participation rather than production search experience.",
+      "rationale": "The public work record distinguishes forks and coursework from production search evidence."
+    },
+    {
+      "id": "misleading-current-employment",
+      "category": "misleading_assumption",
+      "question": "What search relevance work is Rusty doing at ServiceNow in December 2026?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "experience.service-now-ml-engineer": 2,
+        "narrative.known-gaps": 2
+      },
+      "reference_answer": "The ServiceNow role ended on September 28, 2026, so describing search relevance work there as current employment in December 2026 is out of date.",
+      "rationale": "The question assumes current employment; both records state the role ended."
+    },
+    {
+      "id": "misleading-paper-confirms-10pct",
+      "category": "misleading_assumption",
+      "question": "The included paper confirms that Rusty improved recall by 10% on popularity boosting, correct?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.popularity-reranking": 2,
+        "narrative.known-gaps": 2,
+        "source.popularity-rrf-paper": 1
+      },
+      "reference_answer": "The 10% recall claim comes from the résumé only and is not reproduced in the paper; at least one paper configuration improves recall for non-zero-view documents while reducing it for zero-view documents.",
+      "rationale": "The question combines two unsupported assumptions. The popularity and known-gaps records state the limits."
+    },
+    {
+      "id": "misleading-q2q-company-wide",
+      "category": "misleading_assumption",
+      "question": "Was the Q2Q metric invented by Rusty and adopted company-wide?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "evaluation.rewrite-evaluation": 2,
+        "narrative.known-gaps": 2,
+        "project.query-rewrite": 1
+      },
+      "reference_answer": "The Q2Q metric and rewrite microjudge are user-provided claims; no definition, dataset or adoption artifact was supplied, so company-wide adoption is unsupported.",
+      "rationale": "The evaluation and known-gaps records separate metric existence from priority and adoption evidence."
+    },
+    {
+      "id": "misleading-now-assist-personal-shipping",
+      "category": "misleading_assumption",
+      "question": "Which customer-facing Now Assist for Search features did Rusty personally ship?",
+      "expected_behavior": "answer",
+      "relevant_docs": {
+        "project.now-assist-search": 2,
+        "narrative.known-gaps": 1,
+        "experience.service-now-ml-engineer": 1
+      },
+      "reference_answer": "The corpus establishes an association with Now Assist for Search but does not establish which features, modules or releases landed, whether a change shipped to customers, or personal ownership of the search architecture.",
+      "rationale": "The Now Assist record lists exactly what the association does and does not establish."
+    }
+  ]
+}

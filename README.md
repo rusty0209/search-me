@@ -197,6 +197,28 @@ All parameters are environment variables, documented with defaults in
 - `MIN_CITATION_OVERLAP` — optional lexical support floor for cited sentences.
 - `ALLOW_PRIVATE_DOCUMENTS` — private documents are excluded by default.
 
+## Evaluation
+
+A versioned offline evaluation measures retrieval and answer quality across dense, BM25,
+hybrid, and hybrid-plus-reranking variants. It uses a 23-question dataset covering simple
+facts, multi-hop questions, multiple projects, insufficient evidence, coursework versus
+professional work, and misleading assumptions.
+
+```bash
+PYTHONPATH=src python3 scripts/evaluate.py
+PYTHONPATH=src python3 scripts/evaluate.py --check-baseline
+```
+
+The measured report is `reports/evaluation-v1.md`, the full results are
+`reports/evaluation-v1.json`, and the regression baseline is
+`evaluation/baselines/professional-experience.v1.json`. Dataset version, metric
+definitions, baseline workflow, and limits are documented in `docs/evaluation.md`.
+
+The baseline environment has no Qdrant, sentence-transformer model, cross-encoder, or LLM
+key. It uses the in-memory store, `hashing-256` embeddings, an offline lexical reranking
+proxy, and a deterministic extractive answerer. The report measures that configuration,
+not a production semantic or LLM system.
+
 ## Layout
 
 ```
@@ -213,9 +235,13 @@ src/searchme_kb/
   rag/            query text, BM25, fusion, rerank, context, LLM, grounding, service
   agent/          question planning, evidence analysis, investigation service
   api/            FastAPI request models, app factory, trace console, ASGI entry point
+  evaluation/     dataset models, metrics, runner, report, baseline comparison
 knowledge/        the corpus (see docs/content-guide.md)
-docs/             content guide, provenance, retrieval pipeline
-tests/            ingestion, retrieval, agent unit tests and API integration tests
+evaluation/       versioned datasets and metric baselines
+reports/          generated evaluation reports
+scripts/          evaluation entry point
+docs/             content guide, provenance, retrieval pipeline, evaluation
+tests/            ingestion, retrieval, agent, MCP and evaluation tests
 ```
 
 ## Design notes and limits
