@@ -73,7 +73,10 @@ class HybridRetriever:
         top_k: int | None = None,
         rewrite: bool | None = None,
         rerank: bool | None = None,
+        mode: str = "hybrid",
     ) -> SearchOutcome:
+        if mode not in {"hybrid", "semantic", "keyword"}:
+            raise ValueError("mode must be one of: hybrid, semantic, keyword")
         started = time.perf_counter()
         normalized = normalize_query(query)
         if not normalized:
@@ -81,6 +84,8 @@ class HybridRetriever:
         effective = self.effective_filters(filters)
         limit = max(1, min(top_k or self.settings.top_k, MAX_TOP_K))
         errors: list[dict[str, str]] = []
+        dense_enabled = mode in {"hybrid", "semantic"}
+        sparse_enabled = mode in {"hybrid", "keyword"}
 
         queries = [normalized]
         rewrite_enabled = (
@@ -93,37 +98,39 @@ class HybridRetriever:
                 errors.append({"stage": "rewrite", "error": str(exc)[:300]})
         queries = list(dict.fromkeys(queries))
 
-        bm25 = self.bm25_provider()
+        bm25 = self.bm25_provider() if sparse_enabled else None
         ranked_lists: list[RankedList] = []
         dense_hits = 0
         sparse_hits = 0
         for position, current_query in enumerate(queries):
             query_weight = 1.0 if position == 0 else self.settings.query_rewrite_weight
-            vector = self.embedder.embed([current_query])[0]
-            dense = self.repository.dense_search(
-                vector, limit=self.settings.dense_limit, filters=effective
-            )
-            sparse = bm25.search(
-                current_query,
-                limit=self.settings.sparse_limit,
-                predicate=effective.matches,
-            )
-            dense_hits += len(dense)
-            sparse_hits += len(sparse)
-            ranked_lists.append(
-                RankedList(
-                    source=f"dense:q{position}",
-                    hits=dense,
-                    weight=self.settings.dense_weight * query_weight,
+            if dense_enabled:
+                vector = self.embedder.embed([current_query])[0]
+                dense = self.repository.dense_search(
+                    vector, limit=self.settings.dense_limit, filters=effective
                 )
-            )
-            ranked_lists.append(
-                RankedList(
-                    source=f"sparse:q{position}",
-                    hits=sparse,
-                    weight=self.settings.sparse_weight * query_weight,
+                dense_hits += len(dense)
+                ranked_lists.append(
+                    RankedList(
+                        source=f"dense:q{position}",
+                        hits=dense,
+                        weight=self.settings.dense_weight * query_weight,
+                    )
                 )
-            )
+            if sparse_enabled and bm25 is not None:
+                sparse = bm25.search(
+                    current_query,
+                    limit=self.settings.sparse_limit,
+                    predicate=effective.matches,
+                )
+                sparse_hits += len(sparse)
+                ranked_lists.append(
+                    RankedList(
+                        source=f"sparse:q{position}",
+                        hits=sparse,
+                        weight=self.settings.sparse_weight * query_weight,
+                    )
+                )
 
         fused = reciprocal_rank_fusion(ranked_lists, k=self.settings.rrf_k)
         rerank_enabled = (
@@ -147,7 +154,9 @@ class HybridRetriever:
             "normalized_query": normalized,
             "rewritten_queries": queries[1:],
             "filters": effective.as_dict(),
+            "mode": mode,
             "params": {
+                "mode": mode,
                 "top_k": limit,
                 "dense_limit": self.settings.dense_limit,
                 "sparse_limit": self.settings.sparse_limit,
@@ -167,8 +176,12 @@ class HybridRetriever:
                 "returned": len(results),
             },
             "stage_timings_ms": {"retrieval": elapsed},
-            "fusion": "weighted_reciprocal_rank_fusion",
-            "sparse_index": bm25.stats(),
+            "fusion": (
+                "weighted_reciprocal_rank_fusion"
+                if dense_enabled and sparse_enabled
+                else "single_retriever_reciprocal_rank_fusion"
+            ),
+            "sparse_index": bm25.stats() if bm25 is not None else None,
             "embedding_model": self.embedder.model,
             "reranker_model": self.settings.rerank_model if rerank_enabled else None,
             "rewrite_model": self.rewriter.model if rewrite_enabled else None,
@@ -401,9 +414,15 @@ class RAGService:
         top_k: int | None = None,
         rewrite: bool | None = None,
         rerank: bool | None = None,
+        mode: str = "hybrid",
     ) -> dict[str, Any]:
         outcome = self.retriever.search(
-            query, filters=filters, top_k=top_k, rewrite=rewrite, rerank=rerank
+            query,
+            filters=filters,
+            top_k=top_k,
+            rewrite=rewrite,
+            rerank=rerank,
+            mode=mode,
         )
         return {
             "query": query,

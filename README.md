@@ -101,6 +101,24 @@ Set `SITE_URL` when generating for a different deployment path and configure `CO
 on the API. `.github/workflows/pages.yml` builds and deploys the frontend to GitHub Pages.
 Frontend setup and demo behavior are documented in [`frontend/README.md`](frontend/README.md).
 
+## MCP server
+
+`searchme_kb.mcp` exposes the knowledge base to MCP-compatible clients over stdio using the
+official Python MCP SDK. It is separate from the frontend and HTTP API, and reuses the same
+retrieval service and deterministic investigation agent.
+
+Tools: `search_candidate_knowledge`, `get_project_details`, `get_evidence`,
+`investigate_candidate`, `list_projects`, `get_professional_profile`. Every tool forces
+the public visibility boundary; private documents and credentials are not returned.
+
+```bash
+pip install -e ".[mcp,qdrant,embeddings]"
+searchme-mcp
+```
+
+Client configuration, architecture, privacy behavior, error handling, and example calls
+are in [`docs/mcp-server.md`](docs/mcp-server.md).
+
 ## Install
 
 ```bash
@@ -108,6 +126,8 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev,api]"
 # for real indexing and reranking:
 pip install -e ".[qdrant,embeddings]"
+# for the MCP server:
+pip install -e ".[mcp,qdrant,embeddings]"
 ```
 
 Copy `.env.example` to `.env` and fill only what you need. Never put `LLM_API_KEY`,
