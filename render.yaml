@@ -1,0 +1,56 @@
+# Render Blueprint for the Search Me API.
+# Connect this repository in the Render dashboard (New > Blueprint) to create the service.
+# Secrets marked `sync: false` are entered in the dashboard and never stored in Git.
+services:
+  - type: web
+    name: search-me-api
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install ".[api,qdrant]"
+    startCommand: uvicorn searchme_kb.api.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LOG_JSON
+        value: "true"
+      - key: ENABLE_DOCS
+        value: "false"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: AUTO_INGEST_ON_STARTUP
+        value: "true"
+      - key: KNOWLEDGE_DIR
+        value: knowledge
+      - key: LEDGER_PATH
+        value: /tmp/searchme/state.sqlite3
+      - key: ALLOW_PRIVATE_DOCUMENTS
+        value: "false"
+      # Bare browser origin of the GitHub Pages site: no path, no trailing slash.
+      - key: CORS_ORIGINS
+        value: https://rusty0209.github.io
+      - key: QDRANT_COLLECTION
+        value: search_me_chunks
+      - key: EMBEDDING_PROVIDER
+        value: hashing
+      - key: EMBEDDING_MODEL
+        value: hashing-256
+      - key: EMBEDDING_DIM
+        value: "256"
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: INGEST_TOKEN
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true

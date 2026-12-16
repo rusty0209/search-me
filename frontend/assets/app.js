@@ -108,7 +108,7 @@
   async function checkApi() {
     if (document.body.dataset.skipApiCheck === "true") return false;
     try {
-      await requestJson("/health", { timeout: 2500 });
+      await requestJson("/health", { timeout: 8000 });
       return true;
     } catch (_) {
       setApiState("demo", "Demo corpus");

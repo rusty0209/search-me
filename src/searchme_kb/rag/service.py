@@ -442,7 +442,9 @@ class RAGService:
         prune: bool = False,
         dry_run: bool = False,
         include_private: bool = False,
+        authoritative: bool = False,
     ) -> dict[str, Any]:
+        self.settings.ledger_path.parent.mkdir(parents=True, exist_ok=True)
         with Ledger(self.settings.ledger_path) as ledger:
             result = ingest_documents(
                 self.knowledge_dir,
@@ -452,6 +454,7 @@ class RAGService:
                 prune=prune,
                 dry_run=dry_run,
                 include_private=include_private,
+                authoritative=authoritative,
             )
             if not dry_run:
                 run_id = ledger.start_run("api_ingest")

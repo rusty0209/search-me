@@ -8,6 +8,21 @@ The ingestion engine, retrieval pipeline, investigation agent and HTTP API are
 implemented here. A minimal no-build trace console is served at `/agent`. The primary
 multi-page frontend lives in [`frontend/`](frontend/) and can be deployed to GitHub Pages.
 
+## Deployment at a glance
+
+| Component | Where | Notes |
+| --- | --- | --- |
+| Frontend | GitHub Pages, `https://rusty0209.github.io/search-me/` | Built by `.github/workflows/pages.yml` |
+| API | Render web service from [`render.yaml`](render.yaml) | Health check at `/healthz` |
+| Vectors | Qdrant Cloud | Persistent; required in production |
+| Relational DB | Not used | The ingest ledger is rebuildable state, see [ARCHITECTURE.md](ARCHITECTURE.md) |
+
+Start with [DEPLOYMENT.md](DEPLOYMENT.md) for the step-by-step runbook and the list of manual
+steps, [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions, and
+[CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow. Environment variables are
+documented in [`.env.example`](.env.example) and in DEPLOYMENT.md. After any deployment, run
+`python scripts/deploy_check.py --api <API_URL> --frontend <SITE_URL>`.
+
 ## What is implemented
 
 ### Knowledge base and ingestion
@@ -239,7 +254,7 @@ src/searchme_kb/
 knowledge/        the corpus (see docs/content-guide.md)
 evaluation/       versioned datasets and metric baselines
 reports/          generated evaluation reports
-scripts/          evaluation entry point
+scripts/          evaluation, frontend build, deployment check
 docs/             content guide, provenance, retrieval pipeline, evaluation
 tests/            ingestion, retrieval, agent, MCP and evaluation tests
 ```

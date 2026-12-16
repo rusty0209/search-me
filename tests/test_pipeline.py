@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from conftest import write_doc
+from searchme_kb.ledger import Ledger
 from searchme_kb.pipeline import ingest, validate
 
 BODY_A = "# Section A\n\nAlpha content about retrieval.\n\n# Section B\n\nBeta content about ranking.\n"
@@ -213,3 +214,32 @@ def test_missing_knowledge_dir_raises(tmp_path, settings, store, ledger):
 
     with pytest.raises(KnowledgeError, match="knowledge directory not found"):
         run(tmp_path / "nope", settings, store, ledger)
+
+
+def test_authoritative_ingest_replaces_stale_chunks_without_a_ledger(tmp_path, settings, store):
+    """A lost ledger must not leave old chunks or removed documents in a persistent store."""
+    root = tmp_path / "knowledge"
+    root.mkdir()
+    write_doc(root, "a.md", "# One\n\nOriginal alpha text about retrieval.\n", doc_id="doc.a")
+    write_doc(root, "b.md", "# Two\n\nBeta text that will be removed.\n", doc_id="doc.b")
+    private = write_doc(root, "c.md", "# Three\n\nSecret gamma text.\n", doc_id="doc.c")
+    private.write_text(private.read_text().replace("visibility: public", "visibility: private"))
+
+    with Ledger(tmp_path / "one.sqlite3") as first:
+        ingest(root, settings=settings, store=store, ledger=first, include_private=True)
+    assert store.doc_ids() == {"doc.a", "doc.b", "doc.c"}
+
+    (root / "b.md").unlink()
+    write_doc(root, "a.md", "# One\n\nRewritten alpha text about ranking.\n", doc_id="doc.a")
+
+    # A fresh ledger models a cold start on an ephemeral disk.
+    with Ledger(tmp_path / "two.sqlite3") as second:
+        result = ingest(
+            root, settings=settings, store=store, ledger=second,
+            include_private=False, authoritative=True,
+        )
+
+    assert store.doc_ids() == {"doc.a"}
+    texts = " ".join(str(p.payload.get("text", "")) for p in store.points.values())
+    assert "Rewritten" in texts and "Original" not in texts
+    assert {d["doc_id"] for d in result.documents if d["status"] == "deleted_stale"} == {"doc.b", "doc.c"}

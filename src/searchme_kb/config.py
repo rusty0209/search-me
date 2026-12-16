@@ -90,6 +90,55 @@ class Settings:
     ingest_token: str = ""
     cors_origins: tuple[str, ...] = ()
 
+    # Deployment, protection and observability
+    environment: str = "development"
+    log_level: str = "INFO"
+    log_json: bool = False
+    enable_docs: bool = True
+    auto_ingest_on_startup: bool = False
+    metrics_token: str = ""
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: int = 120
+    rate_limit_expensive_per_minute: int = 20
+    max_request_bytes: int = 16384
+    trust_proxy_headers: bool = False
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.strip().lower() == "production"
+
+    def production_problems(self) -> list[str]:
+        """Configuration mistakes that must stop a public deployment from starting.
+
+        Messages name variables only; they never include values, so they are safe to log.
+        """
+        problems: list[str] = []
+        if not self.cors_origins:
+            problems.append("CORS_ORIGINS must list the frontend origin(s) in production")
+        for origin in self.cors_origins:
+            if origin == "*":
+                problems.append("CORS_ORIGINS must not contain '*' in production")
+            elif not origin.startswith("https://") and not origin.startswith(
+                ("http://localhost", "http://127.0.0.1")
+            ):
+                problems.append("CORS_ORIGINS entries must use https:// in production")
+            elif origin.endswith("/") or "/" in origin.split("://", 1)[-1]:
+                problems.append(
+                    "CORS_ORIGINS entries must be bare origins without a path "
+                    "(for example https://user.github.io, not .../repo/)"
+                )
+        if not self.qdrant_url:
+            problems.append("QDRANT_URL must be set so vector storage is persistent")
+        if self.allow_private:
+            problems.append("ALLOW_PRIVATE_DOCUMENTS must be false on a public API")
+        if not self.ingest_token:
+            problems.append("INGEST_TOKEN must be set (the ingest endpoint is admin-only)")
+        elif len(self.ingest_token) < 24:
+            problems.append("INGEST_TOKEN must be at least 24 characters")
+        if self.metrics_token and len(self.metrics_token) < 24:
+            problems.append("METRICS_TOKEN must be at least 24 characters when set")
+        return sorted(set(problems))
+
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
@@ -139,4 +188,15 @@ class Settings:
                 for item in os.environ.get("CORS_ORIGINS", "").split(",")
                 if item.strip()
             ),
+            environment=os.environ.get("APP_ENV", "development"),
+            log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+            log_json=_bool("LOG_JSON", False),
+            enable_docs=_bool("ENABLE_DOCS", True),
+            auto_ingest_on_startup=_bool("AUTO_INGEST_ON_STARTUP", False),
+            metrics_token=os.environ.get("METRICS_TOKEN", ""),
+            rate_limit_enabled=_bool("RATE_LIMIT_ENABLED", True),
+            rate_limit_per_minute=_int("RATE_LIMIT_PER_MINUTE", 120),
+            rate_limit_expensive_per_minute=_int("RATE_LIMIT_EXPENSIVE_PER_MINUTE", 20),
+            max_request_bytes=_int("MAX_REQUEST_BYTES", 16384),
+            trust_proxy_headers=_bool("TRUST_PROXY_HEADERS", False),
         )

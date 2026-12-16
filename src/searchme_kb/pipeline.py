@@ -144,8 +144,17 @@ def ingest(
     dry_run: bool = False,
     force: bool = False,
     include_private: bool = True,
+    authoritative: bool = False,
 ) -> IngestResult:
-    """Run the ingestion pipeline."""
+    """Run the ingestion pipeline.
+
+    ``authoritative`` makes the store mirror the knowledge directory without trusting the
+    ledger. It is for deployments where the ledger is ephemeral (a free web instance that
+    loses its disk) but the vector store is persistent. Each document is replaced rather
+    than appended to, so edited documents cannot leave stale chunks behind, and any
+    document in the store that is not in the current source set is deleted. That includes
+    documents filtered out by ``include_private=False``.
+    """
     settings = settings or Settings.from_env()
     root = Path(knowledge_dir)
     result = IngestResult()
@@ -188,7 +197,11 @@ def ingest(
         if doc_id in duplicate_of:
             target = duplicate_of[doc_id]
             result.stats.duplicates += 1
-            if store is not None and not dry_run and previous and previous.status == "indexed":
+            if (
+                store is not None
+                and not dry_run
+                and (authoritative or (previous and previous.status == "indexed"))
+            ):
                 store.delete_doc(doc_id)
             if ledger and not dry_run:
                 ledger.upsert(
@@ -218,6 +231,7 @@ def ingest(
 
         unchanged = (
             not force
+            and not authoritative
             and previous is not None
             and previous.status == "indexed"
             and previous.fingerprint == doc.fingerprint
@@ -231,7 +245,7 @@ def ingest(
 
         status = "updated" if previous is not None else "added"
         if store is not None and not dry_run:
-            if previous is not None and previous.status == "indexed":
+            if authoritative or (previous is not None and previous.status == "indexed"):
                 store.delete_doc(doc_id)
             points = _points(chunks, doc, embedder, doc.content_hash, settings.batch_size)
             store.upsert(points)
@@ -260,6 +274,12 @@ def ingest(
         else:
             result.stats.updated += 1
         result.documents.append({"doc_id": doc_id, "status": status, "chunks": len(chunks)})
+
+    if authoritative and store is not None and not dry_run:
+        for stale in sorted(store.doc_ids() - current_ids):
+            store.delete_doc(stale)
+            result.stats.deleted += 1
+            result.documents.append({"doc_id": stale, "status": "deleted_stale", "chunks": 0})
 
     if ledger:
         vanished = [
