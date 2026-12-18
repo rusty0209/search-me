@@ -5,8 +5,8 @@ doc_type: project
 evidence_grade: production
 claim_status: user_provided
 visibility: public
-version: "1.0.0"
-updated_at: "2026-12-16"
+version: "1.0.1"
+updated_at: "2026-12-18"
 period: "2026"
 technologies:
   - Python
@@ -62,6 +62,22 @@ similarity scoring where length asymmetry is common.
 
 A one-word query such as "vpn" followed by "vpn troubleshooting windows 11" is a
 specification-style reformulation, not a new intent.
+
+## Added detail from the candidate (user provided, 2026-12-18)
+
+- Purpose: capture query reformulations, and repeated query-document pairs from multiple
+  users, in a secondary index to improve boosting and recall.
+- Methods compared: lexical techniques (Jaccard similarity, trigram and four-gram splicing)
+  and LLM classification of whether a query pair was a reformulation.
+- Testing used several customer and internal instances.
+- After a proof of value, the candidate states they implemented the change on the product
+  backend (Glide side) themselves, rather than handing findings to another team.
+- A design consequence the candidate recalls: entries added to the secondary index had to
+  carry a score of 0 rather than 1 by default, because of how the index score is used for
+  boosting.
+
+The candidate describes this as taken from idea to production. No release record was
+supplied, so the production claim stays user-provided.
 
 ## Evidence status
 

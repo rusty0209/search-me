@@ -50,7 +50,7 @@
               <aside class="project-facts" aria-label="Project facts">
                 <div><span class="fact-label">Claim status</span><strong>user provided</strong></div>
                 <div><span class="fact-label">Evidence grade</span><strong>production</strong></div>
-                <div><span class="fact-label">Last updated</span><strong>2026-12-16</strong></div>
+                <div><span class="fact-label">Last updated</span><strong>2026-12-18</strong></div>
                 <div><span class="fact-label">Public source</span><strong>knowledge/projects/llm-relevance-labeling.md</strong></div>
               </aside>
             </div>
@@ -82,7 +82,8 @@
                 <div class="record-panel__head"><h2 class="eyebrow" id="complete-record-heading">Complete public record</h2><span class="record-panel__rule"></span></div>
                 <div><section class="record-section"><h2 id="what-the-judgment-is-used-for">What the judgment is used for</h2><div class="prose"><p>Two uses are distinct and should not be conflated:</p>
 <ol><li>Training signal — labels expand the training set, where noise is tolerable in aggregate.</li><li>Evaluation signal — labels decide whether a ranking change ships, where systematic bias is dangerous.</li></ol>
-<p>The disagreement analysis matters most for the second use.</p></div></section></div>
+<p>The disagreement analysis matters most for the second use.</p></div></section><section class="record-section"><h2 id="added-detail-from-the-candidate-user-provided-2026-12-18">Added detail from the candidate (user provided, 2026-12-18)</h2><div class="prose"><ul><li>The starting problem was a lack of labeled data for search experiments.</li><li>Ground truth: 2-point, 3-point and 5-point labeling schemes, with 626 entries hand-labeled from a public support-ticket dataset.</li><li>Model selection compared zero-shot models, text-generation models and LLMs, scored on accuracy, MSE, log loss, confusion matrix and NDCG.</li><li>The chosen approach was packaged as a FastAPI endpoint for multiple LLMs in Docker and deployed as a job on an internal cluster management tool to label query-document pairs automatically. See <code>project.llm-model-serving</code>.</li><li>The candidate states the first internal presentation of this work was an evaluation of how well different LLMs label search data.</li></ul>
+<p>The 626-entry count and the metric list come from the candidate's interview notes. No benchmark results, agreement rates or model rankings were supplied, so none are claimed.</p></div></section></div>
               </section>
             </div>
 
@@ -103,7 +104,7 @@
             </aside>
           </div>
         </article>
-        <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LLM-Based Search Relevance Labeling and Evaluation", "description": "Using language models to produce relevance judgments at a scale manual labeling cannot reach, and checking whether those judgments can be trusted.", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Rusty Parker"}, "keywords": ["Python", "Llama-family models", "JSONL", "prompt engineering", "Pandas"], "url": "https://rusty0209.github.io/search-me/projects/llm-relevance-labeling.html"}</script></main>
+        <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LLM-Based Search Relevance Labeling and Evaluation", "description": "Using language models to produce relevance judgments at a scale manual labeling cannot reach, and checking whether those judgments can be trusted.", "dateModified": "2026-12-18", "author": {"@type": "Person", "name": "Rusty Parker"}, "keywords": ["Python", "Llama-family models", "JSONL", "prompt engineering", "Pandas"], "url": "https://rusty0209.github.io/search-me/projects/llm-relevance-labeling.html"}</script></main>
   <footer class="site-footer">
     <div class="shell footer-grid">
       <div><p class="wordmark">Search Me</p><p class="muted">An evidence-first view of Rusty Parker's engineering work.</p></div>

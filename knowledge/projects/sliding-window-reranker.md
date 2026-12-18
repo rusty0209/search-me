@@ -5,8 +5,8 @@ doc_type: project
 evidence_grade: experiment
 claim_status: needs_evidence
 visibility: public
-version: "1.0.0"
-updated_at: "2026-12-16"
+version: "1.0.1"
+updated_at: "2026-12-18"
 period: "2023 – 2024"
 technologies:
   - Python
@@ -35,6 +35,13 @@ test whether LLM-based listwise reranking was practical inside an existing searc
 The résumé states that the sliding-window LLM reranker from arXiv:2304.09542 was
 implemented, in the context of a FastAPI service that served multiple LLMs through Docker
 on SageMaker JumpStart.
+
+## Added detail from the candidate (user provided, 2026-12-18)
+
+During an internal Innovation Week hackathon the candidate's team extended one-pair-at-a-time
+labeling to batched comparisons, so several passages could be compared and re-ranked in one
+pass. The candidate states they wrote the code that calls the LLMs in the resulting reranker
+evaluation tool. This describes a hackathon prototype built with teammates.
 
 ## Classification
 

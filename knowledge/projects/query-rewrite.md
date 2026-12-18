@@ -5,8 +5,8 @@ doc_type: project
 evidence_grade: production
 claim_status: user_provided
 visibility: public
-version: "1.0.1"
-updated_at: "2026-12-16"
+version: "1.0.2"
+updated_at: "2026-12-18"
 period: "2024"
 technologies:
   - Python
@@ -63,6 +63,23 @@ Evaluation is described separately in `evaluation.rewrite-evaluation`, covering 
 metrics, a rewrite microjudge, prompt tuning and human labeling. The résumé states that a
 Q2Q metric and a rewrite microjudge were created during this work; that claim is
 user-provided.
+
+## Added detail from the candidate (user provided, 2026-12-18)
+
+- The project began from an ambiguous problem statement (use conversation history to enrich
+  the query) with no dataset, so the first step was finding data with the original query, a
+  reference rewrite and conversation history.
+- Prompting experiments covered in-context and few-shot learning and different output formats
+  for pre- and post-processing.
+- The candidate built a "microjudge" to score rewrite quality, then measured how well the LLM
+  judged Q2Q accuracy against ground truth. They state they did this before knowing the term
+  LLM-as-a-judge.
+- A follow-on Router project added action detection to rewriting. The candidate states they
+  curated its datasets, built automatic evaluation metrics and created a multi-turn
+  conversational dataset with ground truth across knowledge bases, catalogs, incidents and
+  external content, and that the work later became the compact planner prompt.
+- A separate unit-test framework existed to triage defects and to ensure prompt changes did
+  not reintroduce past defects.
 
 ## Scope boundary
 

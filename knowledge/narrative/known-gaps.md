@@ -5,8 +5,8 @@ doc_type: narrative
 evidence_grade: personal
 claim_status: needs_evidence
 visibility: public
-version: "1.0.1"
-updated_at: "2026-12-16"
+version: "1.0.2"
+updated_at: "2026-12-18"
 tags:
   - gaps
   - evidence
@@ -37,6 +37,10 @@ knowledge base that only returns supporting evidence is a marketing site.
 - "Q2Q metric now used to evaluate query rewriting." Résumé only; no definition, dataset or
   adoption artifact supplied. See `evaluation.rewrite-evaluation`.
 - "Co-led the Query Rewrite project." Résumé only; no scope, team size or role definition.
+- Query reformulation mining described as taken "from ideation to production" and implemented
+  on the backend. Stated by the candidate in 2026-12-18 interview notes; no release record or
+  design document supplied.
+- Adoption of the LLM evaluation tool by another team. Stated by the candidate; no artifact.
 - "Invented the Q2Q metric and a rewrite microjudge." The existence of the metric is
   plausibly supported by the timeline, but priority and adoption are unverified.
 
@@ -49,8 +53,9 @@ not describe the role in the present tense.
 
 - Shipped agentic or RAG systems. The closest items are LLM serving infrastructure and
   offline experiment tooling, not an answer-generation product.
-- Public retrieval or ranking code. No public repository in the listing is described as a
-  search system.
+- Public retrieval or ranking code from employment. The only public search and retrieval
+  code is this application (`rusty0209/search-me`, created December 2026), a personal project
+  built with an AI coding agent; it is not employer work. Employer code is not public.
 - Scale and latency engineering: no QPS, index size, or serving-cost figures were supplied.
 - Production ownership in Go, Rust or TypeScript services. Not claimed.
 - Team leadership, mentoring or hiring. Not claimed.

@@ -5,8 +5,8 @@ doc_type: repository
 evidence_grade: personal
 claim_status: verified
 visibility: public
-version: "1.0.0"
-updated_at: "2026-12-16"
+version: "1.0.1"
+updated_at: "2026-12-18"
 tags:
   - github
   - open source
@@ -24,6 +24,8 @@ What the public GitHub account actually shows, and what it does not.
 
 ## Public repositories observed
 
+- `search-me` — this application: a retrieval and RAG project over the public corpus, created
+  December 2026. Personal project, not employer work.
 - `interview_assistant` — TypeScript-primary application repository, most recently updated
   in December 2026. No description is set on the repository.
 - `rusty0209.github.io` — TypeScript-primary personal website repository.
@@ -43,7 +45,9 @@ coursework participation rather than of original library work.
 
 ## What this evidence does not support
 
-- No public repository in this listing is described as a search, retrieval or RAG system.
+- Apart from `search-me` (this application, a personal project built in December 2026
+  with an AI coding agent), no public repository in this listing is described as a search,
+  retrieval or RAG system.
 - Repository contents were not audited line by line for this knowledge base, so no claims
   are made about implementation quality, test coverage or architecture.
 - Forks are not original work and are labelled as forks.

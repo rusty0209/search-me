@@ -5,8 +5,8 @@ doc_type: education
 evidence_grade: coursework
 claim_status: needs_evidence
 visibility: public
-version: "1.0.0"
-updated_at: "2026-12-16"
+version: "1.0.1"
+updated_at: "2026-12-18"
 period: "Current (as of Nov 2026)"
 tags:
   - education
@@ -24,18 +24,18 @@ Brooklyn, NY. Listed on the résumé as current graduate studies.
 
 ## What is known
 
-The résumé lists graduate studies at NYU Tandon School of Engineering with no degree,
-program name, start date, GPA or expected completion.
+The résumé lists graduate studies at NYU Tandon School of Engineering as an M.S. in
+Computer Science, current as of November 2026. It gives no start date, GPA or expected
+completion.
 
 ## What is not known
 
-- Degree sought
 - Courses taken
 - Research or thesis topic
 - Completion status
 
 ## Evidence status
 
-Marked `needs_evidence` because the entry is a bare affiliation. No transcript,
+Marked `needs_evidence` because the entry is a bare affiliation and degree title. No transcript,
 enrollment record or course list was supplied. Anything beyond "current graduate studies at
 NYU Tandon" would be invention.

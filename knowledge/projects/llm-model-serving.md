@@ -5,8 +5,8 @@ doc_type: project
 evidence_grade: prototype
 claim_status: user_provided
 visibility: public
-version: "1.0.0"
-updated_at: "2026-12-16"
+version: "1.0.1"
+updated_at: "2026-12-18"
 period: "2023"
 technologies:
   - Python
@@ -41,6 +41,19 @@ uniform interface instead of bespoke scripts.
 - Investigation of GPU and memory requirements, endpoint configuration and request
   payloads.
 - Integration with an internal AI toolkit and downstream inference workflows.
+
+## Added detail from the candidate (user provided, 2026-12-18)
+
+- The endpoint was built after a labeling benchmark and deployed as a job on an internal
+  cluster management tool to automate labeling of query-document pairs (see
+  `project.llm-relevance-labeling`).
+- Models ranged from small open-source models to large private models hosted on AWS
+  SageMaker, which meant learning several deployment environments and the transformers
+  library.
+- The candidate also wrote the class that managed LLM API calls in the team's search
+  evaluation tool. The candidate states that tool was later adopted and productionized by
+  another team for benchmark evaluations and experiments. No artifact supports the adoption
+  statement.
 
 ## Classification
 

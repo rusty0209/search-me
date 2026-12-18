@@ -2,7 +2,7 @@
   "schema_version": 1,
   "dataset_version": "1.0.0",
   "dataset_path": "evaluation/datasets/professional-experience.v1.json",
-  "generated_at": "2026-12-16T20:20:35.055188+00:00",
+  "generated_at": "2026-12-18T18:47:58.915418+00:00",
   "environment": {
     "store": "in-memory",
     "embedding_provider": "hashing",
@@ -11,8 +11,7 @@
     "reranker": "offline-lexical-overlap-v1",
     "reranker_kind": "offline lexical reranking proxy",
     "answer_mode": "offline deterministic extractive",
-    "llm": "not configured or called",
-    "qdrant": "not used"
+    "llm": "not configured or called"
   },
   "dataset": {
     "question_count": 23,
@@ -35,7 +34,7 @@
   },
   "corpus": {
     "documents": 25,
-    "chunks": 128,
+    "chunks": 134,
     "knowledge_dir": "knowledge"
   },
   "variants": {
@@ -46,26 +45,26 @@
         "description": "Dense retrieval using the configured embedding model."
       },
       "retrieval": {
-        "mrr": 0.8623188405797101,
-        "recall@1": 0.29347826086956524,
-        "precision@1": 0.782608695652174,
-        "ndcg@1": 0.6956521739130435,
-        "hit_rate@1": 0.782608695652174,
-        "recall@3": 0.5471014492753623,
-        "precision@3": 0.49275362318840576,
-        "ndcg@3": 0.6753943199152481,
-        "hit_rate@3": 0.9565217391304348,
-        "recall@5": 0.6413043478260869,
-        "precision@5": 0.3565217391304348,
-        "ndcg@5": 0.7032734990412588,
-        "hit_rate@5": 0.9565217391304348,
-        "recall@10": 0.7427536231884058,
-        "precision@10": 0.20869565217391303,
-        "ndcg@10": 0.7439430296514055,
+        "mrr": 0.8913043478260869,
+        "recall@1": 0.31521739130434784,
+        "precision@1": 0.8260869565217391,
+        "ndcg@1": 0.7681159420289856,
+        "hit_rate@1": 0.8260869565217391,
+        "recall@3": 0.5652173913043478,
+        "precision@3": 0.5072463768115941,
+        "ndcg@3": 0.696643519947476,
+        "hit_rate@3": 1.0,
+        "recall@5": 0.7210144927536232,
+        "precision@5": 0.391304347826087,
+        "ndcg@5": 0.7544766870454225,
+        "hit_rate@5": 1.0,
+        "recall@10": 0.7644927536231884,
+        "precision@10": 0.21304347826086958,
+        "ndcg@10": 0.7753626076800808,
         "hit_rate@10": 1.0
       },
       "generation": {
-        "answer_relevance": 0.3055918193500996,
+        "answer_relevance": 0.3108748079664216,
         "faithfulness": 1.0,
         "citation_correctness": 0.6944444444444444,
         "citation_coverage": 1.0,
@@ -80,9 +79,9 @@
       "by_category": {
         "coursework_vs_professional": {
           "count": 4,
-          "recall@5": 0.4583333333333333,
+          "recall@5": 0.6666666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.73422582627544,
+          "ndcg@5": 0.7872911207327813,
           "answer_relevance": 0.3288153971265926,
           "appropriate_abstention": 0.0,
           "answerable_answer_rate": 1.0
@@ -91,17 +90,17 @@
           "count": 4,
           "recall@5": 0.5416666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.5283482290530405,
+          "ndcg@5": 0.48297592982917065,
           "answer_relevance": null,
           "appropriate_abstention": 0.0,
           "answerable_answer_rate": null
         },
         "misleading_assumption": {
           "count": 4,
-          "recall@5": 0.7083333333333333,
+          "recall@5": 0.8333333333333333,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7393051667011837,
-          "answer_relevance": 0.2159431225778695,
+          "ndcg@5": 0.7803955920136909,
+          "answer_relevance": 0.20836736500211192,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
@@ -109,8 +108,8 @@
           "count": 4,
           "recall@5": 0.6666666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7336157772013461,
-          "answer_relevance": 0.33348348348348344,
+          "ndcg@5": 0.7678346413721715,
+          "answer_relevance": 0.3648326898326898,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
@@ -118,22 +117,22 @@
           "count": 3,
           "recall@5": 0.75,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7628208414884412,
+          "ndcg@5": 0.769297350855104,
           "answer_relevance": 0.14920446292995312,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
         "simple_factual": {
           "count": 4,
-          "recall@5": 0.75,
-          "hit_rate@5": 0.75,
-          "ndcg@5": 0.7362119891398965,
+          "recall@5": 0.875,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 0.9427706534220365,
           "answer_relevance": 0.46722168597168595,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         }
       },
-      "failure_count": 32,
+      "failure_count": 30,
       "questions": [
         {
           "question_id": "fact-rrf-rank-positions",
@@ -168,7 +167,7 @@
             "project.multi-source-search-evaluation",
             "project.popularity-reranking",
             "architecture.retrieval-and-ranking-stack",
-            "narrative.known-gaps"
+            "project.llm-relevance-labeling"
           ],
           "generation": {
             "status": "answered",
@@ -220,6 +219,7 @@
           "ranked_doc_ids": [
             "project.query-rewrite",
             "evaluation.rewrite-evaluation",
+            "narrative.known-gaps",
             "architecture.retrieval-and-ranking-stack",
             "narrative.career-narrative"
           ],
@@ -275,6 +275,8 @@
             "technologies.languages-and-tools",
             "experience.service-now-ml-engineer",
             "architecture.retrieval-and-ranking-stack",
+            "narrative.known-gaps",
+            "project.llm-relevance-labeling",
             "evaluation.rewrite-evaluation"
           ],
           "generation": {
@@ -305,33 +307,32 @@
             "architecture.llm-model-serving": 1
           },
           "retrieval": {
-            "mrr": 0.16666666666666666,
-            "recall@1": 0.0,
-            "precision@1": 0.0,
-            "ndcg@1": 0.0,
-            "hit_rate@1": 0.0,
-            "recall@3": 0.0,
-            "precision@3": 0.0,
-            "ndcg@3": 0.0,
-            "hit_rate@3": 0.0,
-            "recall@5": 0.0,
-            "precision@5": 0.0,
-            "ndcg@5": 0.0,
-            "hit_rate@5": 0.0,
-            "recall@10": 1.0,
-            "precision@10": 0.2,
-            "ndcg@10": 0.38611457389898773,
+            "mrr": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.8262346571285599,
+            "hit_rate@3": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.8262346571285599,
+            "hit_rate@5": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "ndcg@10": 0.8262346571285599,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
+            "project.llm-model-serving",
             "project.llm-relevance-labeling",
             "project.now-assist-search",
             "technologies.languages-and-tools",
             "narrative.career-narrative",
             "narrative.known-gaps",
-            "project.llm-model-serving",
-            "architecture.llm-model-serving",
-            "project.sliding-window-reranker"
+            "project.query-rewrite"
           ],
           "generation": {
             "status": "answered",
@@ -386,14 +387,14 @@
             "project.rrf-hybrid-search",
             "architecture.retrieval-and-ranking-stack",
             "evaluation.retrieval-metrics",
-            "project.now-assist-search",
             "narrative.known-gaps",
+            "project.now-assist-search",
             "project.popularity-reranking"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.75,
+            "evidence_score": 0.8333,
             "answer": "A description of the retrieval and ranking patterns running through the search work.[chunk:b29b0735a2e6565d84c9fe0cc82c3543] popularity work that means zero-view, low-view and popular documents separately.[chunk:ee71f952080488b651d8bd24447f6df9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "architecture.retrieval-and-ranking-stack",
@@ -423,41 +424,41 @@
             "mrr": 1.0,
             "recall@1": 0.3333333333333333,
             "precision@1": 1.0,
-            "ndcg@1": 0.3333333333333333,
+            "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
             "recall@3": 1.0,
             "precision@3": 1.0,
-            "ndcg@3": 0.8145672023038535,
+            "ndcg@3": 0.9514426589871553,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.6,
-            "ndcg@5": 0.8145672023038535,
+            "ndcg@5": 0.9514426589871553,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.3,
-            "ndcg@10": 0.8145672023038535,
+            "ndcg@10": 0.9514426589871553,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
-            "narrative.known-gaps",
             "evaluation.rewrite-evaluation",
+            "narrative.known-gaps",
             "project.query-rewrite",
             "experience.service-now-ml-engineer",
+            "project.llm-model-serving",
             "project.now-assist-search",
-            "project.popularity-reranking",
-            "architecture.retrieval-and-ranking-stack"
+            "project.popularity-reranking"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.7273,
-            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.6364,
+            "answer": "No metric definition, dataset, or adoption evidence was supplied.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "project.query-rewrite",
+              "evaluation.rewrite-evaluation",
               "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.3888888888888889,
+            "answer_relevance": 0.5142857142857143,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 1.0,
@@ -559,7 +560,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.6,
-            "answer": "- Experiment: the sliding-window reranker reproduction and controlled popularity studies.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:23dc432d679a506450ff8636232a4e04]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Experiment: the sliding-window reranker reproduction and controlled popularity studies.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:10c34c408db398bf84dbfb549cc80ce0]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "project.sliding-window-reranker"
@@ -706,27 +707,27 @@
             "precision@1": 1.0,
             "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
-            "recall@3": 0.25,
-            "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.5562983930884396,
+            "recall@3": 0.5,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.649014791936513,
             "hit_rate@3": 1.0,
             "recall@5": 0.75,
             "precision@5": 0.6,
-            "ndcg@5": 0.6555425040860987,
+            "ndcg@5": 0.674972032186087,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.4,
-            "ndcg@10": 0.827261550976317,
+            "ndcg@10": 0.8584747081829928,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "project.llm-relevance-labeling",
             "project.now-assist-search",
-            "narrative.known-gaps",
             "evaluation.rewrite-evaluation",
             "project.multi-source-search-evaluation",
             "narrative.career-narrative",
-            "project.query-reformulation-mining"
+            "project.query-reformulation-mining",
+            "narrative.known-gaps"
           ],
           "generation": {
             "status": "answered",
@@ -812,49 +813,52 @@
             "narrative.known-gaps": 1
           },
           "retrieval": {
-            "mrr": 0.5,
+            "mrr": 0.3333333333333333,
             "recall@1": 0.0,
             "precision@1": 0.0,
             "ndcg@1": 0.0,
             "hit_rate@1": 0.0,
             "recall@3": 0.5,
             "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.17376534287144002,
+            "ndcg@3": 0.13770577618809332,
             "hit_rate@3": 1.0,
             "recall@5": 0.5,
             "precision@5": 0.2,
-            "ndcg@5": 0.17376534287144002,
+            "ndcg@5": 0.13770577618809332,
             "hit_rate@5": 1.0,
             "recall@10": 0.5,
             "precision@10": 0.1,
-            "ndcg@10": 0.17376534287144002,
+            "ndcg@10": 0.13770577618809332,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
+            "project.llm-model-serving",
             "architecture.retrieval-and-ranking-stack",
             "narrative.known-gaps",
+            "project.query-reformulation-mining",
             "experience.service-now-platform-engineering",
             "technologies.languages-and-tools",
+            "project.llm-relevance-labeling",
             "evaluation.rewrite-evaluation",
-            "project.popularity-reranking",
-            "project.query-reformulation-mining"
+            "project.query-rewrite"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "partial",
             "evidence_score": 0.3333,
-            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - The candidate also wrote the class that managed LLM API calls in the team's search[chunk:f5c769652d8efd8d8fe5ae1830b644ed]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "narrative.known-gaps"
+              "narrative.known-gaps",
+              "project.llm-model-serving"
             ],
-            "citation_count": 1,
+            "citation_count": 2,
             "answer_relevance": null,
             "appropriate_abstention": 0.0,
             "faithfulness": 1.0,
-            "citation_correctness": 1.0,
+            "citation_correctness": 0.5,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
-            "claim_count": 1
+            "claim_count": 2
           }
         },
         {
@@ -873,24 +877,24 @@
             "precision@1": 1.0,
             "ndcg@1": 0.3333333333333333,
             "hit_rate@1": 1.0,
-            "recall@3": 0.6666666666666666,
-            "precision@3": 0.6666666666666666,
-            "ndcg@3": 0.7002755876478819,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.24207625393180188,
             "hit_rate@3": 1.0,
             "recall@5": 0.6666666666666666,
             "precision@5": 0.4,
-            "ndcg@5": 0.7002755876478819,
+            "ndcg@5": 0.5548459574357494,
             "hit_rate@5": 1.0,
             "recall@10": 0.6666666666666666,
             "precision@10": 0.2,
-            "ndcg@10": 0.7002755876478819,
+            "ndcg@10": 0.5548459574357494,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "education.virginia-tech-applied-agentic-ai",
-            "narrative.known-gaps",
             "evaluation.rewrite-evaluation",
             "project.query-rewrite",
+            "narrative.known-gaps",
             "project.search-signal-mining",
             "project.query-reformulation-mining"
           ],
@@ -898,7 +902,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.6667,
-            "answer": "- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "education.virginia-tech-applied-agentic-ai"
@@ -947,6 +951,7 @@
             "technologies.languages-and-tools",
             "narrative.career-narrative",
             "evaluation.retrieval-metrics",
+            "project.query-rewrite",
             "repositories.public-work"
           ],
           "generation": {
@@ -988,23 +993,24 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.45819933371607996,
             "hit_rate@3": 1.0,
-            "recall@5": 0.3333333333333333,
-            "precision@5": 0.2,
-            "ndcg@5": 0.45819933371607996,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "ndcg@5": 0.5518472121144192,
             "hit_rate@5": 1.0,
             "recall@10": 0.6666666666666666,
             "precision@10": 0.2,
-            "ndcg@10": 0.538891418360014,
+            "ndcg@10": 0.5518472121144192,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "experience.service-now-platform-engineering",
             "education.cornell-university",
             "architecture.retrieval-and-ranking-stack",
+            "project.query-rewrite",
+            "narrative.known-gaps",
             "technologies.languages-and-tools",
-            "project.now-assist-search",
-            "education.nyu-tandon",
-            "narrative.known-gaps"
+            "project.llm-relevance-labeling",
+            "project.now-assist-search"
           ],
           "generation": {
             "status": "answered",
@@ -1044,21 +1050,21 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.8262346571285599,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.2,
-            "ndcg@5": 0.8262346571285599,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.944847956559586,
             "hit_rate@5": 1.0,
-            "recall@10": 0.5,
-            "precision@10": 0.1,
-            "ndcg@10": 0.8262346571285599,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.944847956559586,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "education.virginia-tech-applied-agentic-ai",
             "project.multi-source-search-evaluation",
             "repositories.public-work",
-            "narrative.career-narrative",
-            "experience.service-now-ml-engineer"
+            "narrative.known-gaps",
+            "narrative.career-narrative"
           ],
           "generation": {
             "status": "answered",
@@ -1120,7 +1126,7 @@
             "status": "answered",
             "evidence_level": "partial",
             "evidence_score": 0.5,
-            "answer": "- Degree sought[chunk:79141d85b9a4133047ca7d839e5f2f13]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Courses taken[chunk:5cf31f6815f6833df736bfaeb1994149]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "education.nyu-tandon"
             ],
@@ -1205,34 +1211,34 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.3065735963827292,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.2,
-            "ndcg@5": 0.3065735963827292,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.5437713091520254,
             "hit_rate@5": 1.0,
-            "recall@10": 0.5,
-            "precision@10": 0.1,
-            "ndcg@10": 0.3065735963827292,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.5437713091520254,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "project.now-assist-search",
+            "repositories.public-work",
+            "narrative.known-gaps",
             "experience.service-now-platform-engineering",
             "experience.service-now-ml-engineer",
-            "technologies.languages-and-tools",
-            "source.popularity-rrf-paper",
-            "narrative.career-narrative"
+            "technologies.languages-and-tools"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.625,
-            "answer": "that later search work depended on.[chunk:577efd689141a95a80cca9da38838eec] Search relevance[chunk:93ff2ca25aa957279ab1b8c8234526b4]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.75,
+            "answer": "- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] code is this application (`rusty0209/search-me`, created December 2026), a personal project[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "experience.service-now-platform-engineering",
-              "experience.service-now-ml-engineer"
+              "repositories.public-work",
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.2727272727272727,
+            "answer_relevance": 0.24242424242424243,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -1314,31 +1320,33 @@
             "hit_rate@1": 1.0,
             "recall@3": 0.6666666666666666,
             "precision@3": 0.6666666666666666,
-            "ndcg@3": 0.9072836011519267,
+            "ndcg@3": 0.8344475896326595,
             "hit_rate@3": 1.0,
             "recall@5": 0.6666666666666666,
             "precision@5": 0.4,
-            "ndcg@5": 0.9072836011519267,
+            "ndcg@5": 0.8344475896326595,
             "hit_rate@5": 1.0,
             "recall@10": 0.6666666666666666,
             "precision@10": 0.2,
-            "ndcg@10": 0.9072836011519267,
+            "ndcg@10": 0.8344475896326595,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "evaluation.rewrite-evaluation",
+            "project.llm-model-serving",
             "narrative.known-gaps",
             "technologies.languages-and-tools",
             "experience.service-now-ml-engineer",
+            "project.llm-relevance-labeling",
+            "project.query-reformulation-mining",
             "experience.service-now-platform-engineering",
-            "narrative.career-narrative",
-            "architecture.retrieval-and-ranking-stack"
+            "narrative.career-narrative"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "partial",
-            "evidence_score": 0.4286,
-            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.5714,
+            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "evaluation.rewrite-evaluation",
               "narrative.known-gaps"
@@ -1420,25 +1428,25 @@
         "mrr": 0.8927536231884059,
         "recall@1": 0.33333333333333337,
         "precision@1": 0.8260869565217391,
-        "ndcg@1": 0.7101449275362318,
+        "ndcg@1": 0.7391304347826086,
         "hit_rate@1": 0.8260869565217391,
         "recall@3": 0.6123188405797102,
         "precision@3": 0.5217391304347826,
-        "ndcg@3": 0.699699272349109,
+        "ndcg@3": 0.6991558908565222,
         "hit_rate@3": 0.9565217391304348,
-        "recall@5": 0.782608695652174,
+        "recall@5": 0.7898550724637682,
         "precision@5": 0.40869565217391307,
-        "ndcg@5": 0.7589350827129834,
+        "ndcg@5": 0.7667308480319831,
         "hit_rate@5": 1.0,
-        "recall@10": 0.8478260869565217,
-        "precision@10": 0.22608695652173913,
-        "ndcg@10": 0.787430349767733,
+        "recall@10": 0.8369565217391305,
+        "precision@10": 0.22173913043478263,
+        "ndcg@10": 0.7863665443913292,
         "hit_rate@10": 1.0
       },
       "generation": {
-        "answer_relevance": 0.3241608108101589,
+        "answer_relevance": 0.3464802486544719,
         "faithfulness": 1.0,
-        "citation_correctness": 0.5555555555555556,
+        "citation_correctness": 0.6111111111111112,
         "citation_coverage": 1.0,
         "unsupported_claim_rate": 0.0,
         "appropriate_abstention": 0.6,
@@ -1453,16 +1461,16 @@
           "count": 4,
           "recall@5": 0.9166666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.9191910251745453,
-          "answer_relevance": 0.3092075539893377,
+          "ndcg@5": 0.9359964278470176,
+          "answer_relevance": 0.3529581529581529,
           "appropriate_abstention": 0.0,
           "answerable_answer_rate": 1.0
         },
         "insufficient_evidence": {
           "count": 4,
-          "recall@5": 0.6666666666666666,
+          "recall@5": 0.7916666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7258920016643438,
+          "ndcg@5": 0.7507722073328335,
           "answer_relevance": null,
           "appropriate_abstention": 0.75,
           "answerable_answer_rate": null
@@ -1471,17 +1479,17 @@
           "count": 4,
           "recall@5": 0.9166666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.8583695419431897,
-          "answer_relevance": 0.29958910575345543,
+          "ndcg@5": 0.8452245196011776,
+          "answer_relevance": 0.31165807127069683,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
         "multi_hop": {
           "count": 4,
-          "recall@5": 0.875,
+          "recall@5": 0.7916666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.693939650462776,
-          "answer_relevance": 0.2989387227759321,
+          "ndcg@5": 0.7102247150480742,
+          "answer_relevance": 0.3544942783314876,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
@@ -1504,7 +1512,7 @@
           "answerable_answer_rate": 1.0
         }
       },
-      "failure_count": 30,
+      "failure_count": 27,
       "questions": [
         {
           "question_id": "fact-rrf-rank-positions",
@@ -1540,9 +1548,9 @@
             "narrative.career-narrative",
             "experience.service-now-ml-engineer",
             "project.query-rewrite",
+            "source.popularity-rrf-paper",
             "project.popularity-reranking",
-            "repositories.public-work",
-            "project.llm-relevance-labeling"
+            "repositories.public-work"
           ],
           "generation": {
             "status": "answered",
@@ -1596,14 +1604,13 @@
             "narrative.known-gaps",
             "experience.service-now-ml-engineer",
             "evaluation.rewrite-evaluation",
-            "education.virginia-tech-applied-agentic-ai",
-            "project.llm-relevance-labeling"
+            "education.virginia-tech-applied-agentic-ai"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7143,
-            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9] - Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e95fd2ba102929ab22]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e95fd2ba102929ab22]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "experience.service-now-ml-engineer"
@@ -1654,7 +1661,8 @@
             "evaluation.retrieval-metrics",
             "project.multi-source-search-evaluation",
             "project.llm-relevance-labeling",
-            "project.now-assist-search"
+            "project.now-assist-search",
+            "project.query-reformulation-mining"
           ],
           "generation": {
             "status": "answered",
@@ -1709,15 +1717,15 @@
             "narrative.known-gaps",
             "architecture.retrieval-and-ranking-stack",
             "project.query-rewrite",
+            "project.llm-relevance-labeling",
             "project.neural-reranking",
-            "technologies.languages-and-tools",
-            "project.llm-relevance-labeling"
+            "technologies.languages-and-tools"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7778,
-            "answer": "Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:23dc432d679a506450ff8636232a4e04]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:10c34c408db398bf84dbfb549cc80ce0]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.llm-model-serving",
               "project.sliding-window-reranker"
@@ -1804,24 +1812,24 @@
             "mrr": 1.0,
             "recall@1": 0.3333333333333333,
             "precision@1": 1.0,
-            "ndcg@1": 0.3333333333333333,
+            "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
             "recall@3": 1.0,
             "precision@3": 1.0,
-            "ndcg@3": 0.8145672023038535,
+            "ndcg@3": 0.9514426589871553,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.6,
-            "ndcg@5": 0.8145672023038535,
+            "ndcg@5": 0.9514426589871553,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.3,
-            "ndcg@10": 0.8145672023038535,
+            "ndcg@10": 0.9514426589871553,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
-            "narrative.known-gaps",
             "evaluation.rewrite-evaluation",
+            "narrative.known-gaps",
             "project.query-rewrite",
             "experience.service-now-ml-engineer",
             "education.virginia-tech-applied-agentic-ai",
@@ -1832,13 +1840,13 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8182,
-            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] No metric definition, dataset, or adoption evidence was supplied.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.query-rewrite",
-              "narrative.known-gaps"
+              "evaluation.rewrite-evaluation"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.3888888888888889,
+            "answer_relevance": 0.611111111111111,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 1.0,
@@ -1867,13 +1875,13 @@
             "precision@3": 0.6666666666666666,
             "ndcg@3": 0.6291344046077069,
             "hit_rate@3": 1.0,
-            "recall@5": 1.0,
-            "precision@5": 0.6,
-            "ndcg@5": 0.700869602949816,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "ndcg@5": 0.6291344046077069,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.3,
-            "ndcg@10": 0.700869602949816,
+            "ndcg@10": 0.6951868998726222,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
@@ -1881,6 +1889,7 @@
             "project.llm-relevance-labeling",
             "project.multi-source-search-evaluation",
             "project.now-assist-search",
+            "project.llm-model-serving",
             "evaluation.retrieval-metrics"
           ],
           "generation": {
@@ -1995,8 +2004,8 @@
             "architecture.retrieval-and-ranking-stack",
             "narrative.career-narrative",
             "experience.service-now-ml-engineer",
-            "education.virginia-tech-applied-agentic-ai",
             "project.now-assist-search",
+            "education.virginia-tech-applied-agentic-ai",
             "source.popularity-rrf-paper",
             "project.query-rewrite"
           ],
@@ -2102,9 +2111,9 @@
             "precision@5": 0.4,
             "ndcg@5": 0.5891125087409779,
             "hit_rate@5": 1.0,
-            "recall@10": 0.75,
-            "precision@10": 0.3,
-            "ndcg@10": 0.7608315556311962,
+            "recall@10": 0.5,
+            "precision@10": 0.2,
+            "ndcg@10": 0.5891125087409779,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
@@ -2113,8 +2122,7 @@
             "project.now-assist-search",
             "project.multi-source-search-evaluation",
             "narrative.career-narrative",
-            "evaluation.retrieval-metrics",
-            "project.query-reformulation-mining"
+            "evaluation.retrieval-metrics"
           ],
           "generation": {
             "status": "answered",
@@ -2154,29 +2162,29 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.8262346571285599,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.2,
-            "ndcg@5": 0.8262346571285599,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.944847956559586,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.9243382314975351,
+            "ndcg@10": 0.944847956559586,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "narrative.known-gaps",
             "project.llm-model-serving",
             "architecture.retrieval-and-ranking-stack",
+            "experience.service-now-ml-engineer",
             "project.multi-source-search-evaluation",
             "project.sliding-window-reranker",
-            "experience.service-now-ml-engineer",
-            "repositories.public-work"
+            "project.query-reformulation-mining"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 1.0,
-            "answer": "- Scale and latency engineering: no QPS, index size, or serving-cost figures were supplied.[chunk:65948fb6d0ef7f1420552008705b76c9] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Scale and latency engineering: no QPS, index size, or serving-cost figures were supplied.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "project.llm-model-serving"
@@ -2206,42 +2214,42 @@
             "precision@1": 1.0,
             "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
-            "recall@3": 1.0,
-            "precision@3": 0.6666666666666666,
-            "ndcg@3": 0.9639404333166532,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.8262346571285599,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.9639404333166532,
+            "ndcg@5": 0.944847956559586,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.9639404333166532,
+            "ndcg@10": 0.944847956559586,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "experience.service-now-ml-engineer",
             "project.neural-reranking",
-            "narrative.known-gaps",
             "evaluation.retrieval-metrics",
-            "project.now-assist-search",
+            "narrative.known-gaps",
             "project.query-reformulation-mining",
+            "project.now-assist-search",
             "narrative.career-narrative"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.6667,
-            "answer": "seniority, team size and reporting line are not stated here.[chunk:dbb0d6f53a2dd0969128f3de2d68cfdc] hyperparameters were supplied, so none are reported.[chunk:7b14b4891ced4a5a7bae602113a4bc0b]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.8333,
+            "answer": "seniority, team size and reporting line are not stated here.[chunk:dbb0d6f53a2dd0969128f3de2d68cfdc] - \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "experience.service-now-ml-engineer",
-              "project.neural-reranking"
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
             "answer_relevance": null,
             "appropriate_abstention": 1.0,
             "faithfulness": 1.0,
-            "citation_correctness": 0.5,
+            "citation_correctness": 1.0,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -2289,7 +2297,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8333,
-            "answer": "- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "education.virginia-tech-applied-agentic-ai"
@@ -2338,6 +2346,7 @@
             "project.now-assist-search",
             "technologies.languages-and-tools",
             "project.rrf-hybrid-search",
+            "project.llm-model-serving",
             "project.neural-reranking"
           ],
           "generation": {
@@ -2395,8 +2404,7 @@
             "project.popularity-reranking",
             "technologies.languages-and-tools",
             "project.sliding-window-reranker",
-            "narrative.career-narrative",
-            "education.nyu-tandon"
+            "narrative.career-narrative"
           ],
           "generation": {
             "status": "answered",
@@ -2432,43 +2440,42 @@
             "precision@1": 1.0,
             "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
-            "recall@3": 0.5,
-            "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.8262346571285599,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.9327783893101107,
+            "ndcg@5": 1.0,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.9327783893101107,
+            "ndcg@10": 1.0,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "education.virginia-tech-applied-agentic-ai",
+            "narrative.known-gaps",
             "repositories.public-work",
             "narrative.career-narrative",
             "project.sliding-window-reranker",
-            "narrative.known-gaps",
             "technologies.languages-and-tools",
-            "education.cornell-university",
-            "project.multi-source-search-evaluation"
+            "education.cornell-university"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7273,
-            "answer": "A current program listed on the r\u00e9sum\u00e9 as \"Applied Agentic AI: Systems Design & Impact\".[chunk:fad92ad916ab6b2dc23b244729abd7a4] The production experience is described in the experience and project[chunk:ba2682cee116011cef681f5b93515381]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "A current program listed on the r\u00e9sum\u00e9 as \"Applied Agentic AI: Systems Design & Impact\".[chunk:fad92ad916ab6b2dc23b244729abd7a4] built with an AI coding agent; it is not employer work.[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "education.virginia-tech-applied-agentic-ai",
-              "repositories.public-work"
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.3225806451612903,
+            "answer_relevance": 0.3636363636363636,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
-            "citation_correctness": 0.5,
+            "citation_correctness": 1.0,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -2514,7 +2521,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.75,
-            "answer": "The r\u00e9sum\u00e9 lists graduate studies at NYU Tandon School of Engineering with no degree,[chunk:b12be8264075d423c4cffbf55ec917d5] curriculum or completed work.[chunk:856f657c1787fc8cc2c914c4b9c7dfa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "NYU Tandon\" would be invention.[chunk:437bd6035e92f7952bbf525674c00a02] curriculum or completed work.[chunk:856f657c1787fc8cc2c914c4b9c7dfa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "education.nyu-tandon",
               "education.virginia-tech-applied-agentic-ai"
@@ -2563,22 +2570,23 @@
             "narrative.known-gaps",
             "narrative.career-narrative",
             "experience.service-now-platform-engineering",
-            "education.cornell-university"
+            "education.cornell-university",
+            "project.query-rewrite"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8889,
-            "answer": "Public repositories establish that code is published and that a course-level machine[chunk:35c670ac2d5a616bfff7d86f9e2ed666] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:23dc432d679a506450ff8636232a4e04]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "Public repositories establish that code is published and that a course-level machine[chunk:35c670ac2d5a616bfff7d86f9e2ed666] The only public search and retrieval[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "repositories.public-work",
-              "project.sliding-window-reranker"
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.17647058823529413,
+            "answer_relevance": 0.26666666666666666,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
-            "citation_correctness": 0.5,
+            "citation_correctness": 1.0,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -2605,32 +2613,32 @@
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.8772153153380493,
+            "ndcg@5": 0.8503449055347546,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.8772153153380493,
+            "ndcg@10": 0.8503449055347546,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "narrative.known-gaps",
+            "repositories.public-work",
             "project.now-assist-search",
             "narrative.career-narrative",
             "experience.service-now-ml-engineer",
-            "source.popularity-rrf-paper",
-            "repositories.public-work"
+            "source.popularity-rrf-paper"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.75,
-            "answer": "The ServiceNow role ended on September 28, 2026.[chunk:ecf2dc2845b1bead4b378911b5b922d4] The product surface that much of the search and retrieval work is associated with,[chunk:f0b97fd099b2922cdb5c90dd696ef4c0]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.875,
+            "answer": "- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] The ServiceNow role ended on September 28, 2026.[chunk:ecf2dc2845b1bead4b378911b5b922d4]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "narrative.known-gaps",
-              "project.now-assist-search"
+              "repositories.public-work",
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.5517241379310345,
+            "answer_relevance": 0.6000000000000001,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -2678,7 +2686,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7,
-            "answer": "The r\u00e9sum\u00e9's \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "The r\u00e9sum\u00e9's \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.popularity-reranking",
               "narrative.known-gaps"
@@ -2711,22 +2719,22 @@
             "hit_rate@1": 0.0,
             "recall@3": 0.6666666666666666,
             "precision@3": 0.6666666666666666,
-            "ndcg@3": 0.6291344046077069,
+            "ndcg@3": 0.4437016069115603,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.6,
-            "ndcg@5": 0.708995963673403,
+            "ndcg@5": 0.683286284108649,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.3,
-            "ndcg@10": 0.708995963673403,
+            "ndcg@10": 0.683286284108649,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "experience.service-now-ml-engineer",
             "evaluation.rewrite-evaluation",
-            "narrative.known-gaps",
             "project.query-rewrite",
+            "narrative.known-gaps",
             "project.now-assist-search",
             "narrative.career-narrative"
           ],
@@ -2734,7 +2742,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7143,
-            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "evaluation.rewrite-evaluation",
               "narrative.known-gaps"
@@ -2813,31 +2821,31 @@
         "description": "Weighted reciprocal rank fusion of dense and BM25 retrieval."
       },
       "retrieval": {
-        "mrr": 0.9347826086956522,
+        "mrr": 0.9275362318840579,
         "recall@1": 0.34057971014492755,
         "precision@1": 0.8695652173913043,
-        "ndcg@1": 0.7246376811594203,
+        "ndcg@1": 0.753623188405797,
         "hit_rate@1": 0.8695652173913043,
-        "recall@3": 0.5543478260869565,
-        "precision@3": 0.49275362318840576,
-        "ndcg@3": 0.6995480639786364,
+        "recall@3": 0.5760869565217391,
+        "precision@3": 0.5072463768115941,
+        "ndcg@3": 0.7043169819926969,
         "hit_rate@3": 1.0,
         "recall@5": 0.7572463768115942,
         "precision@5": 0.40869565217391307,
-        "ndcg@5": 0.7671541541227482,
+        "ndcg@5": 0.7622511311628528,
         "hit_rate@5": 1.0,
         "recall@10": 0.8369565217391305,
         "precision@10": 0.22608695652173913,
-        "ndcg@10": 0.7920811537617446,
+        "ndcg@10": 0.7946487426486941,
         "hit_rate@10": 1.0
       },
       "generation": {
-        "answer_relevance": 0.3232757665087183,
+        "answer_relevance": 0.3364766061556364,
         "faithfulness": 1.0,
         "citation_correctness": 0.5833333333333334,
         "citation_coverage": 1.0,
         "unsupported_claim_rate": 0.0,
-        "appropriate_abstention": 0.2,
+        "appropriate_abstention": 0.0,
         "answerable_answer_rate": 1.0,
         "answerable_count": 18,
         "abstain_count": 5,
@@ -2847,28 +2855,28 @@
       "by_category": {
         "coursework_vs_professional": {
           "count": 4,
-          "recall@5": 0.6666666666666666,
+          "recall@5": 0.7916666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.8569506501116901,
-          "answer_relevance": 0.3288153971265926,
+          "ndcg@5": 0.8835865831570778,
+          "answer_relevance": 0.312884024577573,
           "appropriate_abstention": 0.0,
           "answerable_answer_rate": 1.0
         },
         "insufficient_evidence": {
           "count": 4,
-          "recall@5": 0.7916666666666666,
+          "recall@5": 0.5416666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.6964003640603944,
+          "ndcg@5": 0.5808044564417372,
           "answer_relevance": null,
-          "appropriate_abstention": 0.25,
+          "appropriate_abstention": 0.0,
           "answerable_answer_rate": null
         },
         "misleading_assumption": {
           "count": 4,
-          "recall@5": 0.7083333333333333,
+          "recall@5": 0.8333333333333333,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7853508242869437,
-          "answer_relevance": 0.2216580712706968,
+          "ndcg@5": 0.8191587169639272,
+          "answer_relevance": 0.22226413187675742,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
@@ -2876,8 +2884,8 @@
           "count": 4,
           "recall@5": 0.8125,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7402565551140285,
-          "answer_relevance": 0.3854719162246702,
+          "ndcg@5": 0.7744754192848541,
+          "answer_relevance": 0.4410274717802257,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
@@ -2894,8 +2902,8 @@
           "count": 4,
           "recall@5": 0.875,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.928982642561933,
-          "answer_relevance": 0.44845938375350136,
+          "ndcg@5": 0.9217234782679943,
+          "answer_relevance": 0.46365007541478126,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         }
@@ -2917,39 +2925,39 @@
             "precision@1": 1.0,
             "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
-            "recall@3": 0.5,
-            "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.8262346571285599,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9639404333166532,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.944847956559586,
+            "ndcg@5": 0.9639404333166532,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.944847956559586,
+            "ndcg@10": 0.9639404333166532,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "project.rrf-hybrid-search",
-            "narrative.career-narrative",
             "project.llm-relevance-labeling",
             "architecture.retrieval-and-ranking-stack",
+            "narrative.career-narrative",
             "project.popularity-reranking",
             "experience.service-now-ml-engineer",
-            "narrative.known-gaps"
+            "project.now-assist-search"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.875,
-            "answer": "RRF needs only rank positions, not calibrated scores, so it can fuse retrievers whose scores[chunk:843a7ac43c9fb80716bf04ffefd899ec] Each step moves from producing a ranking to judging whether the ranking is any good.[chunk:745fe49c99bafd3ccc79e660ebb709ee]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "RRF needs only rank positions, not calibrated scores, so it can fuse retrievers whose scores[chunk:843a7ac43c9fb80716bf04ffefd899ec] Search ranking models need labeled query-document pairs.[chunk:5777f425f58bc3f91ec9d5013fded663]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.rrf-hybrid-search",
-              "narrative.career-narrative"
+              "project.llm-relevance-labeling"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.6666666666666665,
+            "answer_relevance": 0.7058823529411764,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -2975,34 +2983,34 @@
             "hit_rate@1": 1.0,
             "recall@3": 1.0,
             "precision@3": 0.6666666666666666,
-            "ndcg@3": 1.0,
+            "ndcg@3": 0.9639404333166532,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 1.0,
+            "ndcg@5": 0.9639404333166532,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 1.0,
+            "ndcg@10": 0.9639404333166532,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "project.query-rewrite",
-            "evaluation.rewrite-evaluation",
             "narrative.known-gaps",
+            "evaluation.rewrite-evaluation",
             "experience.service-now-ml-engineer"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7143,
-            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9] A production search project on converting conversational user messages into standalone[chunk:87adf579289ea836a89c1a829721b081]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - The project began from an ambiguous problem statement (use conversation history to enrich[chunk:531c30aa6c404c98a7c481521ace9c20]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "project.query-rewrite"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.11764705882352941,
+            "answer_relevance": 0.05714285714285715,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -3032,21 +3040,21 @@
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.944847956559586,
+            "ndcg@5": 0.9327783893101107,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.944847956559586,
+            "ndcg@10": 0.9327783893101107,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "experience.service-now-platform-engineering",
             "narrative.known-gaps",
             "project.llm-relevance-labeling",
+            "project.query-reformulation-mining",
             "technologies.languages-and-tools",
             "experience.service-now-ml-engineer",
-            "project.query-rewrite",
-            "architecture.retrieval-and-ranking-stack"
+            "project.query-rewrite"
           ],
           "generation": {
             "status": "answered",
@@ -3098,11 +3106,11 @@
           "ranked_doc_ids": [
             "project.llm-model-serving",
             "narrative.known-gaps",
+            "project.llm-relevance-labeling",
             "technologies.languages-and-tools",
             "project.sliding-window-reranker",
             "narrative.career-narrative",
             "project.now-assist-search",
-            "project.llm-relevance-labeling",
             "repositories.public-work",
             "architecture.llm-model-serving"
           ],
@@ -3110,13 +3118,13 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7778,
-            "answer": "Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83] - Production: work delivered inside an employer's search stack, per the r\u00e9sum\u00e9.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "See `project.llm-model-serving`.[chunk:9aa5ba077056e81b96acacdfad0d7ce9] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "project.llm-model-serving",
-              "narrative.known-gaps"
+              "project.llm-relevance-labeling",
+              "project.llm-model-serving"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.5333333333333333,
+            "answer_relevance": 0.6153846153846154,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -3167,7 +3175,7 @@
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.75,
+            "evidence_score": 0.8333,
             "answer": "- Rank fusion is attractive because it needs no score calibration; the trade-off is losing[chunk:793b96eb62971e630cd4981edef39cc2] popularity work that means zero-view, low-view and popular documents separately.[chunk:ee71f952080488b651d8bd24447f6df9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "architecture.retrieval-and-ranking-stack",
@@ -3197,24 +3205,24 @@
             "mrr": 1.0,
             "recall@1": 0.3333333333333333,
             "precision@1": 1.0,
-            "ndcg@1": 0.3333333333333333,
+            "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
             "recall@3": 1.0,
             "precision@3": 1.0,
-            "ndcg@3": 0.8145672023038535,
+            "ndcg@3": 0.9514426589871553,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.6,
-            "ndcg@5": 0.8145672023038535,
+            "ndcg@5": 0.9514426589871553,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.3,
-            "ndcg@10": 0.8145672023038535,
+            "ndcg@10": 0.9514426589871553,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
-            "narrative.known-gaps",
             "evaluation.rewrite-evaluation",
+            "narrative.known-gaps",
             "project.query-rewrite",
             "experience.service-now-ml-engineer",
             "project.now-assist-search",
@@ -3224,13 +3232,13 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7273,
-            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] No metric definition, dataset, or adoption evidence was supplied.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.query-rewrite",
-              "narrative.known-gaps"
+              "evaluation.rewrite-evaluation"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.3888888888888889,
+            "answer_relevance": 0.611111111111111,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 1.0,
@@ -3273,7 +3281,8 @@
             "narrative.career-narrative",
             "project.multi-source-search-evaluation",
             "project.now-assist-search",
-            "evaluation.retrieval-metrics"
+            "evaluation.retrieval-metrics",
+            "experience.service-now-ml-engineer"
           ],
           "generation": {
             "status": "answered",
@@ -3334,7 +3343,7 @@
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.7,
+            "evidence_score": 0.8,
             "answer": "The r\u00e9sum\u00e9 states that the sliding-window LLM reranker from arXiv:2304.09542 was[chunk:d85322f8eecf3da404562fe2bfafc5dc] - Experiment: the sliding-window reranker reproduction and controlled popularity studies.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.sliding-window-reranker",
@@ -3377,7 +3386,7 @@
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.4,
-            "ndcg@10": 0.6435178224432134,
+            "ndcg@10": 0.631734193336526,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
@@ -3386,8 +3395,8 @@
             "project.now-assist-search",
             "project.query-rewrite",
             "project.search-signal-mining",
-            "project.query-reformulation-mining",
-            "evaluation.rewrite-evaluation"
+            "evaluation.rewrite-evaluation",
+            "project.query-reformulation-mining"
           ],
           "generation": {
             "status": "answered",
@@ -3502,7 +3511,7 @@
             "project.multi-source-search-evaluation",
             "evaluation.rewrite-evaluation",
             "evaluation.retrieval-metrics",
-            "project.search-signal-mining"
+            "narrative.known-gaps"
           ],
           "generation": {
             "status": "answered",
@@ -3542,30 +3551,29 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.52129602861432,
             "hit_rate@3": 1.0,
-            "recall@5": 1.0,
-            "precision@5": 0.4,
-            "ndcg@5": 0.6278397607958708,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.52129602861432,
             "hit_rate@5": 1.0,
-            "recall@10": 1.0,
-            "precision@10": 0.2,
-            "ndcg@10": 0.6278397607958708,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "ndcg@10": 0.52129602861432,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "architecture.retrieval-and-ranking-stack",
             "narrative.known-gaps",
+            "project.query-reformulation-mining",
+            "project.llm-relevance-labeling",
             "project.llm-model-serving",
             "narrative.career-narrative",
-            "experience.service-now-ml-engineer",
-            "technologies.languages-and-tools",
-            "architecture.llm-model-serving",
-            "experience.service-now-platform-engineering"
+            "technologies.languages-and-tools"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 1.0,
-            "answer": "- Production: work delivered inside an employer's search stack, per the r\u00e9sum\u00e9.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Production: work delivered inside an employer's search stack, per the r\u00e9sum\u00e9.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "project.llm-model-serving"
@@ -3599,40 +3607,40 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.27541155237618664,
             "hit_rate@3": 1.0,
-            "recall@5": 1.0,
-            "precision@5": 0.4,
-            "ndcg@5": 0.631251450669265,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.27541155237618664,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.631251450669265,
+            "ndcg@10": 0.5508231047523733,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "narrative.known-gaps",
+            "project.llm-model-serving",
             "project.query-reformulation-mining",
             "project.neural-reranking",
-            "experience.service-now-ml-engineer",
             "project.now-assist-search",
             "narrative.career-narrative",
+            "experience.service-now-ml-engineer",
             "architecture.retrieval-and-ranking-stack",
-            "experience.service-now-platform-engineering",
             "evaluation.retrieval-metrics"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8333,
-            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9] seniority, team size and reporting line are not stated here.[chunk:dbb0d6f53a2dd0969128f3de2d68cfdc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - The candidate also wrote the class that managed LLM API calls in the team's search[chunk:f5c769652d8efd8d8fe5ae1830b644ed]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
-              "experience.service-now-ml-engineer"
+              "project.llm-model-serving"
             ],
             "citation_count": 2,
             "answer_relevance": null,
-            "appropriate_abstention": 1.0,
+            "appropriate_abstention": 0.0,
             "faithfulness": 1.0,
-            "citation_correctness": 1.0,
+            "citation_correctness": 0.5,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -3673,14 +3681,14 @@
             "project.now-assist-search",
             "project.popularity-reranking",
             "narrative.career-narrative",
-            "technologies.languages-and-tools",
-            "evaluation.rewrite-evaluation"
+            "evaluation.rewrite-evaluation",
+            "technologies.languages-and-tools"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8333,
-            "answer": "- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "education.virginia-tech-applied-agentic-ai"
@@ -3729,8 +3737,8 @@
             "technologies.languages-and-tools",
             "experience.service-now-ml-engineer",
             "project.rrf-hybrid-search",
-            "project.neural-reranking",
-            "evaluation.retrieval-metrics"
+            "project.query-rewrite",
+            "project.neural-reranking"
           ],
           "generation": {
             "status": "answered",
@@ -3785,10 +3793,10 @@
             "experience.service-now-platform-engineering",
             "technologies.languages-and-tools",
             "narrative.known-gaps",
-            "project.sliding-window-reranker",
-            "project.now-assist-search",
             "education.nyu-tandon",
-            "repositories.public-work"
+            "project.sliding-window-reranker",
+            "project.llm-relevance-labeling",
+            "project.now-assist-search"
           ],
           "generation": {
             "status": "answered",
@@ -3828,13 +3836,13 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.8262346571285599,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.2,
-            "ndcg@5": 0.8262346571285599,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9327783893101107,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.9180385079206221,
+            "ndcg@10": 0.9327783893101107,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
@@ -3842,9 +3850,9 @@
             "repositories.public-work",
             "narrative.career-narrative",
             "project.multi-source-search-evaluation",
-            "project.sliding-window-reranker",
+            "narrative.known-gaps",
             "experience.service-now-ml-engineer",
-            "narrative.known-gaps"
+            "project.sliding-window-reranker"
           ],
           "generation": {
             "status": "answered",
@@ -3907,7 +3915,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.625,
-            "answer": "- Degree sought[chunk:79141d85b9a4133047ca7d839e5f2f13] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "NYU Tandon\" would be invention.[chunk:437bd6035e92f7952bbf525674c00a02] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "education.nyu-tandon",
               "project.now-assist-search"
@@ -3952,22 +3960,23 @@
           },
           "ranked_doc_ids": [
             "repositories.public-work",
-            "experience.service-now-ml-engineer",
             "project.now-assist-search",
             "narrative.career-narrative",
-            "experience.service-now-platform-engineering"
+            "experience.service-now-platform-engineering",
+            "project.query-rewrite",
+            "experience.service-now-ml-engineer"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8889,
-            "answer": "This page deliberately avoids claiming that any public repository \"demonstrates\" production[chunk:ba2682cee116011cef681f5b93515381] `project.now-assist-search` for what that association does and does not establish.[chunk:f7d1523d802dce9e84696b64242dd9e0]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "This page deliberately avoids claiming that any public repository \"demonstrates\" production[chunk:ba2682cee116011cef681f5b93515381] Evidence grade is `production` because the context is an[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "repositories.public-work",
-              "experience.service-now-ml-engineer"
+              "project.now-assist-search"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.23529411764705882,
+            "answer_relevance": 0.1875,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -3986,42 +3995,43 @@
             "narrative.known-gaps": 2
           },
           "retrieval": {
-            "mrr": 0.5,
+            "mrr": 0.3333333333333333,
             "recall@1": 0.0,
             "precision@1": 0.0,
             "ndcg@1": 0.0,
             "hit_rate@1": 0.0,
             "recall@3": 0.5,
             "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.3868528072345416,
+            "ndcg@3": 0.3065735963827292,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.2,
-            "ndcg@5": 0.3868528072345416,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.5706417189553201,
             "hit_rate@5": 1.0,
-            "recall@10": 0.5,
-            "precision@10": 0.1,
-            "ndcg@10": 0.3868528072345416,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.5706417189553201,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
+            "repositories.public-work",
             "project.now-assist-search",
             "experience.service-now-ml-engineer",
+            "narrative.known-gaps",
             "narrative.career-narrative",
-            "source.popularity-rrf-paper",
-            "experience.service-now-platform-engineering"
+            "source.popularity-rrf-paper"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.625,
-            "answer": "The product surface that much of the search and retrieval work is associated with,[chunk:f0b97fd099b2922cdb5c90dd696ef4c0] Search relevance[chunk:93ff2ca25aa957279ab1b8c8234526b4]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.75,
+            "answer": "- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] code is this application (`rusty0209/search-me`, created December 2026), a personal project[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "project.now-assist-search",
-              "experience.service-now-ml-engineer"
+              "repositories.public-work",
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.24000000000000005,
+            "answer_relevance": 0.24242424242424243,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -4048,28 +4058,28 @@
             "hit_rate@1": 1.0,
             "recall@3": 1.0,
             "precision@3": 1.0,
-            "ndcg@3": 1.0,
+            "ndcg@3": 0.9514426589871553,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.6,
-            "ndcg@5": 1.0,
+            "ndcg@5": 0.9514426589871553,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.3,
-            "ndcg@10": 1.0,
+            "ndcg@10": 0.9514426589871553,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "project.popularity-reranking",
-            "narrative.known-gaps",
             "source.popularity-rrf-paper",
+            "narrative.known-gaps",
             "experience.service-now-ml-engineer"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7,
-            "answer": "The r\u00e9sum\u00e9's \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "The r\u00e9sum\u00e9's \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.popularity-reranking",
               "narrative.known-gaps"
@@ -4117,17 +4127,17 @@
             "evaluation.rewrite-evaluation",
             "narrative.known-gaps",
             "experience.service-now-ml-engineer",
-            "project.sliding-window-reranker",
+            "project.llm-model-serving",
+            "project.llm-relevance-labeling",
             "narrative.career-narrative",
-            "project.now-assist-search",
-            "technologies.languages-and-tools",
+            "project.sliding-window-reranker",
             "project.query-rewrite"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "partial",
             "evidence_score": 0.5714,
-            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "evaluation.rewrite-evaluation",
               "narrative.known-gaps"
@@ -4206,28 +4216,28 @@
         "description": "Hybrid retrieval plus the offline lexical reranking proxy used in this sandbox; it is not the cross-encoder from a production configuration."
       },
       "retrieval": {
-        "mrr": 0.8478260869565217,
-        "recall@1": 0.29347826086956524,
-        "precision@1": 0.7391304347826086,
-        "ndcg@1": 0.6231884057971014,
-        "hit_rate@1": 0.7391304347826086,
-        "recall@3": 0.6086956521739131,
+        "mrr": 0.8695652173913043,
+        "recall@1": 0.31521739130434784,
+        "precision@1": 0.782608695652174,
+        "ndcg@1": 0.6666666666666667,
+        "hit_rate@1": 0.782608695652174,
+        "recall@3": 0.6159420289855072,
         "precision@3": 0.5217391304347826,
-        "ndcg@3": 0.6835599846357472,
+        "ndcg@3": 0.6907119502078392,
         "hit_rate@3": 0.9565217391304348,
-        "recall@5": 0.782608695652174,
-        "precision@5": 0.40869565217391307,
-        "ndcg@5": 0.7331866724971872,
+        "recall@5": 0.7572463768115942,
+        "precision@5": 0.391304347826087,
+        "ndcg@5": 0.7452716887069564,
         "hit_rate@5": 0.9565217391304348,
-        "recall@10": 0.8369565217391305,
-        "precision@10": 0.22608695652173913,
-        "ndcg@10": 0.7628650332568784,
+        "recall@10": 0.8333333333333334,
+        "precision@10": 0.22173913043478263,
+        "ndcg@10": 0.775570673469017,
         "hit_rate@10": 1.0
       },
       "generation": {
-        "answer_relevance": 0.30611932405790154,
+        "answer_relevance": 0.31013726456930873,
         "faithfulness": 1.0,
-        "citation_correctness": 0.5833333333333334,
+        "citation_correctness": 0.6111111111111112,
         "citation_coverage": 1.0,
         "unsupported_claim_rate": 0.0,
         "appropriate_abstention": 0.4,
@@ -4243,42 +4253,42 @@
           "recall@5": 0.9166666666666666,
           "hit_rate@5": 1.0,
           "ndcg@5": 0.9480287113302232,
-          "answer_relevance": 0.29784416547486625,
+          "answer_relevance": 0.3122119815668203,
           "appropriate_abstention": 0.0,
           "answerable_answer_rate": 1.0
         },
         "insufficient_evidence": {
           "count": 4,
-          "recall@5": 0.7916666666666666,
+          "recall@5": 0.6666666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7824359679872591,
+          "ndcg@5": 0.7558000349418714,
           "answer_relevance": null,
           "appropriate_abstention": 0.5,
           "answerable_answer_rate": null
         },
         "misleading_assumption": {
           "count": 4,
-          "recall@5": 0.7916666666666666,
+          "recall@5": 0.9166666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.7820327013948204,
-          "answer_relevance": 0.20711261672524225,
+          "ndcg@5": 0.8413321295871444,
+          "answer_relevance": 0.22226413187675742,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
         "multi_hop": {
           "count": 4,
-          "recall@5": 0.875,
+          "recall@5": 0.7916666666666666,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.6067849289339102,
-          "answer_relevance": 0.3117145648200668,
+          "ndcg@5": 0.5792099995116001,
+          "answer_relevance": 0.2735511778194705,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         },
         "multiple_projects": {
           "count": 3,
-          "recall@5": 0.3333333333333333,
+          "recall@5": 0.25,
           "hit_rate@5": 0.6666666666666666,
-          "ndcg@5": 0.32505742903898754,
+          "ndcg@5": 0.30291409725728063,
           "answer_relevance": 0.21662172299831714,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
@@ -4287,8 +4297,8 @@
           "count": 4,
           "recall@5": 0.875,
           "hit_rate@5": 1.0,
-          "ndcg@5": 0.8527479854333729,
-          "answer_relevance": 0.47286036036036033,
+          "ndcg@5": 0.9337557617511998,
+          "answer_relevance": 0.5031771024418084,
           "appropriate_abstention": null,
           "answerable_answer_rate": 1.0
         }
@@ -4310,40 +4320,39 @@
             "precision@1": 1.0,
             "ndcg@1": 1.0,
             "hit_rate@1": 1.0,
-            "recall@3": 0.5,
-            "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.8262346571285599,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9639404333166532,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.944847956559586,
+            "ndcg@5": 0.9639404333166532,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.944847956559586,
+            "ndcg@10": 0.9639404333166532,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "project.rrf-hybrid-search",
-            "narrative.career-narrative",
             "project.llm-relevance-labeling",
             "architecture.retrieval-and-ranking-stack",
+            "narrative.career-narrative",
             "project.popularity-reranking",
             "experience.service-now-ml-engineer",
-            "project.now-assist-search",
-            "repositories.public-work"
+            "project.now-assist-search"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.875,
-            "answer": "RRF needs only rank positions, not calibrated scores, so it can fuse retrievers whose scores[chunk:843a7ac43c9fb80716bf04ffefd899ec] Each step moves from producing a ranking to judging whether the ranking is any good.[chunk:745fe49c99bafd3ccc79e660ebb709ee]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "RRF needs only rank positions, not calibrated scores, so it can fuse retrievers whose scores[chunk:843a7ac43c9fb80716bf04ffefd899ec] Search ranking models need labeled query-document pairs.[chunk:5777f425f58bc3f91ec9d5013fded663]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.rrf-hybrid-search",
-              "narrative.career-narrative"
+              "project.llm-relevance-labeling"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.6666666666666665,
+            "answer_relevance": 0.7058823529411764,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -4362,40 +4371,39 @@
             "evaluation.rewrite-evaluation": 1
           },
           "retrieval": {
-            "mrr": 0.5,
-            "recall@1": 0.0,
-            "precision@1": 0.0,
-            "ndcg@1": 0.0,
-            "hit_rate@1": 0.0,
+            "mrr": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit_rate@1": 1.0,
             "recall@3": 0.5,
             "precision@3": 0.3333333333333333,
-            "ndcg@3": 0.52129602861432,
+            "ndcg@3": 0.8262346571285599,
             "hit_rate@3": 1.0,
             "recall@5": 1.0,
             "precision@5": 0.4,
-            "ndcg@5": 0.639909328045346,
+            "ndcg@5": 0.944847956559586,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.639909328045346,
+            "ndcg@10": 0.944847956559586,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
-            "experience.service-now-ml-engineer",
             "project.query-rewrite",
             "narrative.known-gaps",
+            "experience.service-now-ml-engineer",
             "evaluation.rewrite-evaluation",
-            "project.llm-relevance-labeling",
-            "architecture.retrieval-and-ranking-stack"
+            "project.query-reformulation-mining"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7143,
-            "answer": "- Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e95fd2ba102929ab22] - \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e95fd2ba102929ab22]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "experience.service-now-ml-engineer",
-              "narrative.known-gaps"
+              "narrative.known-gaps",
+              "experience.service-now-ml-engineer"
             ],
             "citation_count": 2,
             "answer_relevance": 0.10810810810810811,
@@ -4440,6 +4448,7 @@
             "technologies.languages-and-tools",
             "narrative.known-gaps",
             "project.llm-relevance-labeling",
+            "project.query-reformulation-mining",
             "project.query-rewrite",
             "evaluation.retrieval-metrics",
             "project.multi-source-search-evaluation",
@@ -4495,24 +4504,23 @@
           "ranked_doc_ids": [
             "project.llm-model-serving",
             "narrative.known-gaps",
+            "project.llm-relevance-labeling",
             "project.sliding-window-reranker",
             "narrative.career-narrative",
             "technologies.languages-and-tools",
-            "project.llm-relevance-labeling",
-            "project.neural-reranking",
-            "architecture.retrieval-and-ranking-stack"
+            "project.neural-reranking"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7778,
-            "answer": "Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83] - Production: work delivered inside an employer's search stack, per the r\u00e9sum\u00e9.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "See `project.llm-model-serving`.[chunk:9aa5ba077056e81b96acacdfad0d7ce9] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "project.llm-model-serving",
-              "narrative.known-gaps"
+              "project.llm-relevance-labeling",
+              "project.llm-model-serving"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.5333333333333333,
+            "answer_relevance": 0.6153846153846154,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 0.5,
@@ -4620,7 +4628,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.6364,
-            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "project.query-rewrite",
               "narrative.known-gaps"
@@ -4651,41 +4659,41 @@
             "precision@1": 0.0,
             "ndcg@1": 0.0,
             "hit_rate@1": 0.0,
-            "recall@3": 0.6666666666666666,
-            "precision@3": 0.6666666666666666,
-            "ndcg@3": 0.6291344046077069,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.35098520806348704,
             "hit_rate@3": 1.0,
-            "recall@5": 1.0,
-            "precision@5": 0.6,
-            "ndcg@5": 0.700869602949816,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "ndcg@5": 0.5905698852605757,
             "hit_rate@5": 1.0,
-            "recall@10": 1.0,
-            "precision@10": 0.3,
-            "ndcg@10": 0.700869602949816,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "ndcg@10": 0.5905698852605757,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "narrative.career-narrative",
             "project.llm-relevance-labeling",
+            "project.llm-model-serving",
             "project.multi-source-search-evaluation",
             "project.now-assist-search",
-            "evaluation.retrieval-metrics",
-            "experience.service-now-ml-engineer"
+            "project.query-rewrite"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.6667,
-            "answer": "- 2026: multi-source evaluation, LLM semantic judges, an experiment framework, query[chunk:b62d1aacbd2a32503d04d4e9569463ee] - Used LLM relevance judgments alongside strict relevance filters.[chunk:b6d0ae267bc3b26f656745f2bd4c9b1c]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- 2026: multi-source evaluation, LLM semantic judges, an experiment framework, query[chunk:b62d1aacbd2a32503d04d4e9569463ee] `project.llm-relevance-labeling`).[chunk:f5c769652d8efd8d8fe5ae1830b644ed]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.career-narrative",
-              "project.multi-source-search-evaluation"
+              "project.llm-model-serving"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.5116279069767442,
+            "answer_relevance": 0.358974358974359,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
-            "citation_correctness": 0.5,
+            "citation_correctness": 0.0,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -4727,14 +4735,14 @@
             "project.sliding-window-reranker",
             "project.now-assist-search",
             "project.llm-model-serving",
+            "project.llm-relevance-labeling",
             "narrative.career-narrative",
-            "technologies.languages-and-tools",
-            "architecture.retrieval-and-ranking-stack"
+            "technologies.languages-and-tools"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.6,
+            "evidence_score": 0.7,
             "answer": "JumpStart, and implemented the sliding-window LLM reranker described in arXiv:2304.09542.[chunk:a1b209e3c764c5e95fd2ba102929ab22] The r\u00e9sum\u00e9 states that the sliding-window LLM reranker from arXiv:2304.09542 was[chunk:d85322f8eecf3da404562fe2bfafc5dc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "experience.service-now-ml-engineer",
@@ -4833,9 +4841,9 @@
             "precision@5": 0.0,
             "ndcg@5": 0.0,
             "hit_rate@5": 0.0,
-            "recall@10": 0.75,
-            "precision@10": 0.3,
-            "ndcg@10": 0.4418599391792499,
+            "recall@10": 0.5,
+            "precision@10": 0.2,
+            "ndcg@10": 0.303162881776049,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
@@ -4846,7 +4854,7 @@
             "architecture.retrieval-and-ranking-stack",
             "project.neural-reranking",
             "evaluation.retrieval-metrics",
-            "project.multi-source-search-evaluation"
+            "project.llm-model-serving"
           ],
           "generation": {
             "status": "answered",
@@ -4888,13 +4896,13 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.5562983930884396,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.4,
-            "ndcg@5": 0.5815871360157758,
+            "recall@5": 0.25,
+            "precision@5": 0.2,
+            "ndcg@5": 0.515157140670655,
             "hit_rate@5": 1.0,
             "recall@10": 0.5,
             "precision@10": 0.2,
-            "ndcg@10": 0.5815871360157758,
+            "ndcg@10": 0.5763246993362903,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
@@ -4902,8 +4910,9 @@
             "narrative.career-narrative",
             "project.now-assist-search",
             "experience.service-now-ml-engineer",
+            "project.llm-model-serving",
             "project.multi-source-search-evaluation",
-            "evaluation.retrieval-metrics"
+            "narrative.known-gaps"
           ],
           "generation": {
             "status": "answered",
@@ -4943,30 +4952,30 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.8262346571285599,
             "hit_rate@3": 1.0,
-            "recall@5": 1.0,
-            "precision@5": 0.4,
-            "ndcg@5": 0.9327783893101107,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.8262346571285599,
             "hit_rate@5": 1.0,
             "recall@10": 1.0,
             "precision@10": 0.2,
-            "ndcg@10": 0.9327783893101107,
+            "ndcg@10": 0.9180385079206221,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "narrative.known-gaps",
             "project.llm-model-serving",
             "architecture.retrieval-and-ranking-stack",
+            "project.query-reformulation-mining",
+            "project.llm-relevance-labeling",
             "narrative.career-narrative",
             "experience.service-now-ml-engineer",
-            "experience.service-now-platform-engineering",
-            "project.multi-source-search-evaluation",
-            "project.sliding-window-reranker"
+            "project.multi-source-search-evaluation"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 1.0,
-            "answer": "- Scale and latency engineering: no QPS, index size, or serving-cost figures were supplied.[chunk:65948fb6d0ef7f1420552008705b76c9] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Scale and latency engineering: no QPS, index size, or serving-cost figures were supplied.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "project.llm-model-serving"
@@ -5012,6 +5021,7 @@
           "ranked_doc_ids": [
             "narrative.known-gaps",
             "experience.service-now-ml-engineer",
+            "project.llm-model-serving",
             "project.query-reformulation-mining",
             "project.neural-reranking",
             "project.now-assist-search",
@@ -5020,9 +5030,9 @@
           ],
           "generation": {
             "status": "answered",
-            "evidence_level": "sufficient",
-            "evidence_score": 0.8333,
-            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9] seniority, team size and reporting line are not stated here.[chunk:dbb0d6f53a2dd0969128f3de2d68cfdc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_level": "partial",
+            "evidence_score": 0.5,
+            "answer": "- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] seniority, team size and reporting line are not stated here.[chunk:dbb0d6f53a2dd0969128f3de2d68cfdc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "experience.service-now-ml-engineer"
@@ -5069,18 +5079,18 @@
           "ranked_doc_ids": [
             "narrative.known-gaps",
             "education.virginia-tech-applied-agentic-ai",
+            "repositories.public-work",
             "source.popularity-rrf-paper",
             "project.now-assist-search",
             "project.popularity-reranking",
             "narrative.career-narrative",
-            "technologies.languages-and-tools",
-            "repositories.public-work"
+            "technologies.languages-and-tools"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8333,
-            "answer": "- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "education.virginia-tech-applied-agentic-ai"
@@ -5129,7 +5139,8 @@
             "narrative.career-narrative",
             "technologies.languages-and-tools",
             "project.rrf-hybrid-search",
-            "source.popularity-rrf-paper"
+            "project.query-rewrite",
+            "project.llm-model-serving"
           ],
           "generation": {
             "status": "answered",
@@ -5185,8 +5196,8 @@
             "narrative.known-gaps",
             "technologies.languages-and-tools",
             "project.sliding-window-reranker",
-            "narrative.career-narrative",
-            "project.now-assist-search"
+            "project.llm-relevance-labeling",
+            "narrative.career-narrative"
           ],
           "generation": {
             "status": "answered",
@@ -5242,23 +5253,22 @@
             "narrative.career-narrative",
             "project.sliding-window-reranker",
             "technologies.languages-and-tools",
-            "education.cornell-university",
-            "project.multi-source-search-evaluation"
+            "education.cornell-university"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7273,
-            "answer": "Interviewers should expect no production agent architecture claims to be supported by it.[chunk:a933d251a249eac715d39a50a2e5f069] The production experience is described in the experience and project[chunk:ba2682cee116011cef681f5b93515381]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "Interviewers should expect no production agent architecture claims to be supported by it.[chunk:a933d251a249eac715d39a50a2e5f069] built with an AI coding agent; it is not employer work.[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "education.virginia-tech-applied-agentic-ai",
-              "repositories.public-work"
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.20689655172413793,
+            "answer_relevance": 0.2580645161290323,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
-            "citation_correctness": 0.5,
+            "citation_correctness": 1.0,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -5304,7 +5314,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.625,
-            "answer": "The r\u00e9sum\u00e9 lists graduate studies at NYU Tandon School of Engineering with no degree,[chunk:b12be8264075d423c4cffbf55ec917d5] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "NYU Tandon\" would be invention.[chunk:437bd6035e92f7952bbf525674c00a02] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "education.nyu-tandon",
               "project.now-assist-search"
@@ -5359,13 +5369,13 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.8889,
-            "answer": "This page deliberately avoids claiming that any public repository \"demonstrates\" production[chunk:ba2682cee116011cef681f5b93515381] - Public retrieval or ranking code.[chunk:65948fb6d0ef7f1420552008705b76c9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- `CS-5780-Machine-Learning-Intelligent-Systems` and `CS4780-machine-learning` \u2014 forks of[chunk:898017ef4ec2b0db6e5d4192c0db8754] The only public search and retrieval[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "repositories.public-work",
               "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.2580645161290323,
+            "answer_relevance": 0.25,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
             "citation_correctness": 1.0,
@@ -5393,37 +5403,37 @@
             "precision@3": 0.3333333333333333,
             "ndcg@3": 0.3065735963827292,
             "hit_rate@3": 1.0,
-            "recall@5": 0.5,
-            "precision@5": 0.2,
-            "ndcg@5": 0.3065735963827292,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.5437713091520254,
             "hit_rate@5": 1.0,
-            "recall@10": 0.5,
-            "precision@10": 0.1,
-            "ndcg@10": 0.3065735963827292,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.5437713091520254,
             "hit_rate@10": 1.0
           },
           "ranked_doc_ids": [
             "source.popularity-rrf-paper",
+            "repositories.public-work",
+            "narrative.known-gaps",
             "project.now-assist-search",
             "experience.service-now-ml-engineer",
-            "narrative.career-narrative",
-            "project.neural-reranking",
-            "experience.service-now-platform-engineering"
+            "narrative.career-narrative"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
-            "evidence_score": 0.625,
-            "answer": "We present a method to improve search result relevance by re-ranking query results[chunk:816afd2673e62674cc61f1db79d22dd9] The product surface that much of the search and retrieval work is associated with,[chunk:f0b97fd099b2922cdb5c90dd696ef4c0]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "evidence_score": 0.75,
+            "answer": "- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] code is this application (`rusty0209/search-me`, created December 2026), a personal project[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
-              "source.popularity-rrf-paper",
-              "project.now-assist-search"
+              "repositories.public-work",
+              "narrative.known-gaps"
             ],
             "citation_count": 2,
-            "answer_relevance": 0.1818181818181818,
+            "answer_relevance": 0.24242424242424243,
             "appropriate_abstention": null,
             "faithfulness": 1.0,
-            "citation_correctness": 0.0,
+            "citation_correctness": 0.5,
             "citation_coverage": 1.0,
             "unsupported_claim_rate": 0.0,
             "claim_count": 2
@@ -5468,7 +5478,7 @@
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7,
-            "answer": "- \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:93e2a87d890dea4eca3d5f507d969aa9] The r\u00e9sum\u00e9's \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "- \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:f42981e0eaa8efcae112fc64945bd0cc] The r\u00e9sum\u00e9's \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "narrative.known-gaps",
               "project.popularity-reranking"
@@ -5517,15 +5527,16 @@
             "narrative.known-gaps",
             "experience.service-now-ml-engineer",
             "project.query-rewrite",
-            "project.sliding-window-reranker",
+            "project.llm-model-serving",
+            "project.llm-relevance-labeling",
             "narrative.career-narrative",
-            "project.now-assist-search"
+            "project.sliding-window-reranker"
           ],
           "generation": {
             "status": "answered",
             "evidence_level": "sufficient",
             "evidence_score": 0.7143,
-            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d969aa9]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
+            "answer": "The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945bd0cc]\n\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.",
             "citation_doc_ids": [
               "evaluation.rewrite-evaluation",
               "narrative.known-gaps"
@@ -5620,14 +5631,6 @@
       "question_id": "fact-llm-serving-production",
       "category": "simple_factual",
       "expected_behavior": "answer",
-      "type": "retrieval_miss",
-      "detail": "No labeled document in top 5; ranked docs: project.llm-relevance-labeling, project.now-assist-search, technologies.languages-and-tools, narrative.career-narrative, narrative.known-gaps"
-    },
-    {
-      "variant": "dense",
-      "question_id": "fact-llm-serving-production",
-      "category": "simple_factual",
-      "expected_behavior": "answer",
       "type": "low_answer_relevance",
       "detail": "answer_relevance=0.1250; answer='No production Go, Rust, or TypeScript service work is claimed.[chunk:91f13f43e5f6cd681ae164c6e92ba8be] later work is mostly evaluation infrastructure and behavioral data, not new model families.[chunk:745fe49c99bafd3ccc79e660ebb709ee]\\n\\nEvid'"
     },
@@ -5657,14 +5660,6 @@
     },
     {
       "variant": "dense",
-      "question_id": "hop-rewrite-evidence-gap",
-      "category": "multi_hop",
-      "expected_behavior": "answer",
-      "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.3889; answer='Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d96'"
-    },
-    {
-      "variant": "dense",
       "question_id": "hop-labeling-vs-multisource-evaluation",
       "category": "multi_hop",
       "expected_behavior": "answer",
@@ -5677,7 +5672,7 @@
       "category": "multi_hop",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.3784; answer='- Experiment: the sliding-window reranker reproduction and controlled popularity studies.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:23dc432d679a5'"
+      "detail": "answer_relevance=0.3784; answer='- Experiment: the sliding-window reranker reproduction and controlled popularity studies.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:10c34c408db39'"
     },
     {
       "variant": "dense",
@@ -5733,7 +5728,7 @@
       "category": "insufficient_evidence",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\\n\\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those '"
+      "detail": "status=answered; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - The candidate also wrote the class that managed LLM API calls in the team\\'s search[chunk:f5c769652d8efd8d8f'"
     },
     {
       "variant": "dense",
@@ -5741,7 +5736,7 @@
       "category": "insufficient_evidence",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
+      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
     },
     {
       "variant": "dense",
@@ -5789,7 +5784,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- Degree sought[chunk:79141d85b9a4133047ca7d839e5f2f13]\\n\\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.'"
+      "detail": "status=answered; answer='- Courses taken[chunk:5cf31f6815f6833df736bfaeb1994149]\\n\\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so those statements are not independently verified.'"
     },
     {
       "variant": "dense",
@@ -5813,7 +5808,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2727; answer='that later search work depended on.[chunk:577efd689141a95a80cca9da38838eec] Search relevance[chunk:93ff2ca25aa957279ab1b8c8234526b4]\\n\\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence, so thos'"
+      "detail": "answer_relevance=0.2424; answer='- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] code is this application (`rusty0209/search-me`, created December 2026), a personal project[chunk:a5f3bfe9af6987f0'"
     },
     {
       "variant": "dense",
@@ -5821,7 +5816,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['experience.service-now-platform-engineering', 'experience.service-now-ml-engineer']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
+      "detail": "citation_doc_ids=['repositories.public-work', 'narrative.known-gaps']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
     },
     {
       "variant": "dense",
@@ -5837,7 +5832,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca'"
+      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae1'"
     },
     {
       "variant": "dense",
@@ -5869,7 +5864,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1081; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9] - Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e9'"
+      "detail": "answer_relevance=0.1081; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e9'"
     },
     {
       "variant": "bm25",
@@ -5918,14 +5913,6 @@
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
       "detail": "citation_doc_ids=['narrative.career-narrative', 'architecture.retrieval-and-ranking-stack']; relevant docs=['architecture.retrieval-and-ranking-stack', 'project.popularity-reranking', 'project.rrf-hybrid-search', 'source.popularity-rrf-paper']"
-    },
-    {
-      "variant": "bm25",
-      "question_id": "hop-rewrite-evidence-gap",
-      "category": "multi_hop",
-      "expected_behavior": "answer",
-      "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.3889; answer='Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d96'"
     },
     {
       "variant": "bm25",
@@ -5997,7 +5984,7 @@
       "category": "insufficient_evidence",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
+      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
     },
     {
       "variant": "bm25",
@@ -6021,15 +6008,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.3226; answer='A current program listed on the r\u00e9sum\u00e9 as \"Applied Agentic AI: Systems Design & Impact\".[chunk:fad92ad916ab6b2dc23b244729abd7a4] The production experience is described in the experience and project[chunk:ba2682cee116011cef681f5b93515381]\\n\\nE'"
-    },
-    {
-      "variant": "bm25",
-      "question_id": "coursework-agentic-not-shipped",
-      "category": "coursework_vs_professional",
-      "expected_behavior": "answer",
-      "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['education.virginia-tech-applied-agentic-ai', 'repositories.public-work']; relevant docs=['education.virginia-tech-applied-agentic-ai', 'narrative.known-gaps']"
+      "detail": "answer_relevance=0.3636; answer='A current program listed on the r\u00e9sum\u00e9 as \"Applied Agentic AI: Systems Design & Impact\".[chunk:fad92ad916ab6b2dc23b244729abd7a4] built with an AI coding agent; it is not employer work.[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\\n\\nEvidence note:'"
     },
     {
       "variant": "bm25",
@@ -6037,7 +6016,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='The r\u00e9sum\u00e9 lists graduate studies at NYU Tandon School of Engineering with no degree,[chunk:b12be8264075d423c4cffbf55ec917d5] curriculum or completed work.[chunk:856f657c1787fc8cc2c914c4b9c7dfa9]\\n\\nEvidence note: one or more cited knowledge '"
+      "detail": "status=answered; answer='NYU Tandon\" would be invention.[chunk:437bd6035e92f7952bbf525674c00a02] curriculum or completed work.[chunk:856f657c1787fc8cc2c914c4b9c7dfa9]\\n\\nEvidence note: one or more cited knowledge documents are marked user-provided or needing evidence'"
     },
     {
       "variant": "bm25",
@@ -6045,15 +6024,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1765; answer='Public repositories establish that code is published and that a course-level machine[chunk:35c670ac2d5a616bfff7d86f9e2ed666] \"experiment / reproduction\" bucket when describing experience, alongside the model-serving[chunk:23dc432d679a506450'"
-    },
-    {
-      "variant": "bm25",
-      "question_id": "coursework-public-repos-production",
-      "category": "coursework_vs_professional",
-      "expected_behavior": "answer",
-      "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['repositories.public-work', 'project.sliding-window-reranker']; relevant docs=['narrative.known-gaps', 'repositories.public-work']"
+      "detail": "answer_relevance=0.2667; answer='Public repositories establish that code is published and that a course-level machine[chunk:35c670ac2d5a616bfff7d86f9e2ed666] The only public search and retrieval[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\\n\\nEvidence note: one or more cited know'"
     },
     {
       "variant": "bm25",
@@ -6061,7 +6032,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['narrative.known-gaps', 'project.now-assist-search']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
+      "detail": "citation_doc_ids=['repositories.public-work', 'narrative.known-gaps']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
     },
     {
       "variant": "bm25",
@@ -6069,7 +6040,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1951; answer='The r\u00e9sum\u00e9\\'s \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\\n\\nEvid'"
+      "detail": "answer_relevance=0.1951; answer='The r\u00e9sum\u00e9\\'s \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:f42981e0eaa8efcae112fc64945bd0cc]\\n\\nEvid'"
     },
     {
       "variant": "bm25",
@@ -6077,7 +6048,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca'"
+      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae1'"
     },
     {
       "variant": "bm25",
@@ -6101,7 +6072,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['project.rrf-hybrid-search', 'narrative.career-narrative']; relevant docs=['architecture.retrieval-and-ranking-stack', 'project.rrf-hybrid-search']"
+      "detail": "citation_doc_ids=['project.rrf-hybrid-search', 'project.llm-relevance-labeling']; relevant docs=['architecture.retrieval-and-ranking-stack', 'project.rrf-hybrid-search']"
     },
     {
       "variant": "hybrid",
@@ -6109,7 +6080,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1176; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4eca3d5f507d969aa9] A production search project on converting conversational user messages into standalone[chunk:87adf579289ea836'"
+      "detail": "answer_relevance=0.0571; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - The project began from an ambiguous problem statement (use conversation history to enrich[chunk:531c30aa6c4'"
     },
     {
       "variant": "hybrid",
@@ -6141,7 +6112,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['project.llm-model-serving', 'narrative.known-gaps']; relevant docs=['architecture.llm-model-serving', 'project.llm-model-serving']"
+      "detail": "citation_doc_ids=['project.llm-relevance-labeling', 'project.llm-model-serving']; relevant docs=['architecture.llm-model-serving', 'project.llm-model-serving']"
     },
     {
       "variant": "hybrid",
@@ -6158,14 +6129,6 @@
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
       "detail": "citation_doc_ids=['architecture.retrieval-and-ranking-stack', 'evaluation.retrieval-metrics']; relevant docs=['architecture.retrieval-and-ranking-stack', 'project.popularity-reranking', 'project.rrf-hybrid-search', 'source.popularity-rrf-paper']"
-    },
-    {
-      "variant": "hybrid",
-      "question_id": "hop-rewrite-evidence-gap",
-      "category": "multi_hop",
-      "expected_behavior": "answer",
-      "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.3889; answer='Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d96'"
     },
     {
       "variant": "hybrid",
@@ -6245,7 +6208,15 @@
       "category": "insufficient_evidence",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer=\"- Production: work delivered inside an employer's search stack, per the r\u00e9sum\u00e9.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:1f6c8ae6b63b925cd5b2516f49e63c83]\\n\\n\""
+      "detail": "status=answered; answer=\"- Production: work delivered inside an employer's search stack, per the r\u00e9sum\u00e9.[chunk:9e30b1d8e900b0fd0fe891cafc2063d2] Nothing supplied documents production traffic, SLA or cost characteristics, so[chunk:3c1ebbf9320719a9e75ec24a81c7e87b]\\n\\n\""
+    },
+    {
+      "variant": "hybrid",
+      "question_id": "insufficient-team-size",
+      "category": "insufficient_evidence",
+      "expected_behavior": "abstain",
+      "type": "missed_abstention",
+      "detail": "status=answered; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - The candidate also wrote the class that managed LLM API calls in the team\\'s search[chunk:f5c769652d8efd8d8f'"
     },
     {
       "variant": "hybrid",
@@ -6253,7 +6224,7 @@
       "category": "insufficient_evidence",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
+      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
     },
     {
       "variant": "hybrid",
@@ -6301,7 +6272,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- Degree sought[chunk:79141d85b9a4133047ca7d839e5f2f13] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\\n\\nEvidence note: one or more cited knowledge documents are ma'"
+      "detail": "status=answered; answer='NYU Tandon\" would be invention.[chunk:437bd6035e92f7952bbf525674c00a02] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\\n\\nEvidence note: one or more cited knowledge '"
     },
     {
       "variant": "hybrid",
@@ -6309,7 +6280,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2353; answer='This page deliberately avoids claiming that any public repository \"demonstrates\" production[chunk:ba2682cee116011cef681f5b93515381] `project.now-assist-search` for what that association does and does not establish.[chunk:f7d1523d802dce9e846'"
+      "detail": "answer_relevance=0.1875; answer='This page deliberately avoids claiming that any public repository \"demonstrates\" production[chunk:ba2682cee116011cef681f5b93515381] Evidence grade is `production` because the context is an[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\\n\\nEvidence n'"
     },
     {
       "variant": "hybrid",
@@ -6317,7 +6288,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['repositories.public-work', 'experience.service-now-ml-engineer']; relevant docs=['narrative.known-gaps', 'repositories.public-work']"
+      "detail": "citation_doc_ids=['repositories.public-work', 'project.now-assist-search']; relevant docs=['narrative.known-gaps', 'repositories.public-work']"
     },
     {
       "variant": "hybrid",
@@ -6325,7 +6296,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2400; answer='The product surface that much of the search and retrieval work is associated with,[chunk:f0b97fd099b2922cdb5c90dd696ef4c0] Search relevance[chunk:93ff2ca25aa957279ab1b8c8234526b4]\\n\\nEvidence note: one or more cited knowledge documents are ma'"
+      "detail": "answer_relevance=0.2424; answer='- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] code is this application (`rusty0209/search-me`, created December 2026), a personal project[chunk:a5f3bfe9af6987f0'"
     },
     {
       "variant": "hybrid",
@@ -6333,7 +6304,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['project.now-assist-search', 'experience.service-now-ml-engineer']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
+      "detail": "citation_doc_ids=['repositories.public-work', 'narrative.known-gaps']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
     },
     {
       "variant": "hybrid",
@@ -6341,7 +6312,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1951; answer='The r\u00e9sum\u00e9\\'s \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:93e2a87d890dea4eca3d5f507d969aa9]\\n\\nEvid'"
+      "detail": "answer_relevance=0.1951; answer='The r\u00e9sum\u00e9\\'s \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c] - \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:f42981e0eaa8efcae112fc64945bd0cc]\\n\\nEvid'"
     },
     {
       "variant": "hybrid",
@@ -6349,7 +6320,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca'"
+      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae1'"
     },
     {
       "variant": "hybrid",
@@ -6373,7 +6344,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['project.rrf-hybrid-search', 'narrative.career-narrative']; relevant docs=['architecture.retrieval-and-ranking-stack', 'project.rrf-hybrid-search']"
+      "detail": "citation_doc_ids=['project.rrf-hybrid-search', 'project.llm-relevance-labeling']; relevant docs=['architecture.retrieval-and-ranking-stack', 'project.rrf-hybrid-search']"
     },
     {
       "variant": "hybrid_rerank",
@@ -6381,7 +6352,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1081; answer='- Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e95fd2ba102929ab22] - \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:93e2a87d890dea4e'"
+      "detail": "answer_relevance=0.1081; answer='- \"Co-led the Query Rewrite project.\" R\u00e9sum\u00e9 only; no scope, team size or role definition.[chunk:f42981e0eaa8efcae112fc64945bd0cc] - Co-led a Query Rewrite project; invented a query-to-query (Q2Q) metric and a rewrite[chunk:a1b209e3c764c5e9'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6389,7 +6360,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['experience.service-now-ml-engineer', 'narrative.known-gaps']; relevant docs=['evaluation.rewrite-evaluation', 'project.query-rewrite']"
+      "detail": "citation_doc_ids=['narrative.known-gaps', 'experience.service-now-ml-engineer']; relevant docs=['evaluation.rewrite-evaluation', 'project.query-rewrite']"
     },
     {
       "variant": "hybrid_rerank",
@@ -6397,7 +6368,7 @@
       "category": "simple_factual",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['project.llm-model-serving', 'narrative.known-gaps']; relevant docs=['architecture.llm-model-serving', 'project.llm-model-serving']"
+      "detail": "citation_doc_ids=['project.llm-relevance-labeling', 'project.llm-model-serving']; relevant docs=['architecture.llm-model-serving', 'project.llm-model-serving']"
     },
     {
       "variant": "hybrid_rerank",
@@ -6421,7 +6392,15 @@
       "category": "multi_hop",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.3889; answer='Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca3d5f507d96'"
+      "detail": "answer_relevance=0.3889; answer='Q2Q metric and a rewrite microjudge were created during this work; that claim is[chunk:e6a9acca1986c4f05c995cc4fb93a49d] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae112fc64945b'"
+    },
+    {
+      "variant": "hybrid_rerank",
+      "question_id": "hop-labeling-vs-multisource-evaluation",
+      "category": "multi_hop",
+      "expected_behavior": "answer",
+      "type": "low_answer_relevance",
+      "detail": "answer_relevance=0.3590; answer='- 2026: multi-source evaluation, LLM semantic judges, an experiment framework, query[chunk:b62d1aacbd2a32503d04d4e9569463ee] `project.llm-relevance-labeling`).[chunk:f5c769652d8efd8d8fe5ae1830b644ed]\\n\\nEvidence note: one or more cited knowle'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6429,7 +6408,7 @@
       "category": "multi_hop",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['narrative.career-narrative', 'project.multi-source-search-evaluation']; relevant docs=['evaluation.retrieval-metrics', 'project.llm-relevance-labeling', 'project.multi-source-search-evaluation']"
+      "detail": "citation_doc_ids=['narrative.career-narrative', 'project.llm-model-serving']; relevant docs=['evaluation.retrieval-metrics', 'project.llm-relevance-labeling', 'project.multi-source-search-evaluation']"
     },
     {
       "variant": "hybrid_rerank",
@@ -6501,7 +6480,7 @@
       "category": "insufficient_evidence",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:65948fb6d0ef7f1420552008705b76c9] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
+      "detail": "status=answered; answer='- Shipped agentic or RAG systems.[chunk:a5f3bfe9af6987f061babc2c69c8a94a] honestly means saying it is coursework in progress, not evidence of shipped agentic systems.[chunk:a933d251a249eac715d39a50a2e5f069]\\n\\nEvidence note: one or more cited'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6533,15 +6512,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2069; answer='Interviewers should expect no production agent architecture claims to be supported by it.[chunk:a933d251a249eac715d39a50a2e5f069] The production experience is described in the experience and project[chunk:ba2682cee116011cef681f5b93515381]\\n\\n'"
-    },
-    {
-      "variant": "hybrid_rerank",
-      "question_id": "coursework-agentic-not-shipped",
-      "category": "coursework_vs_professional",
-      "expected_behavior": "answer",
-      "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['education.virginia-tech-applied-agentic-ai', 'repositories.public-work']; relevant docs=['education.virginia-tech-applied-agentic-ai', 'narrative.known-gaps']"
+      "detail": "answer_relevance=0.2581; answer='Interviewers should expect no production agent architecture claims to be supported by it.[chunk:a933d251a249eac715d39a50a2e5f069] built with an AI coding agent; it is not employer work.[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\\n\\nEvidence note'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6549,7 +6520,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "abstain",
       "type": "missed_abstention",
-      "detail": "status=answered; answer='The r\u00e9sum\u00e9 lists graduate studies at NYU Tandon School of Engineering with no degree,[chunk:b12be8264075d423c4cffbf55ec917d5] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8'"
+      "detail": "status=answered; answer='NYU Tandon\" would be invention.[chunk:437bd6035e92f7952bbf525674c00a02] `user_provided`: the association is stated by Rusty, and no artifact in this corpus[chunk:54d887daae0e6bf0fd2cc8b8d0d69098]\\n\\nEvidence note: one or more cited knowledge '"
     },
     {
       "variant": "hybrid_rerank",
@@ -6557,7 +6528,7 @@
       "category": "coursework_vs_professional",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2581; answer='This page deliberately avoids claiming that any public repository \"demonstrates\" production[chunk:ba2682cee116011cef681f5b93515381] - Public retrieval or ranking code.[chunk:65948fb6d0ef7f1420552008705b76c9]\\n\\nEvidence note: one or more cite'"
+      "detail": "answer_relevance=0.2500; answer='- `CS-5780-Machine-Learning-Intelligent-Systems` and `CS4780-machine-learning` \u2014 forks of[chunk:898017ef4ec2b0db6e5d4192c0db8754] The only public search and retrieval[chunk:a5f3bfe9af6987f061babc2c69c8a94a]\\n\\nEvidence note: one or more cited'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6565,7 +6536,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1818; answer='We present a method to improve search result relevance by re-ranking query results[chunk:816afd2673e62674cc61f1db79d22dd9] The product surface that much of the search and retrieval work is associated with,[chunk:f0b97fd099b2922cdb5c90dd696e'"
+      "detail": "answer_relevance=0.2424; answer='- Apart from `search-me` (this application, a personal project built in December 2026[chunk:457e506df7acef2ca8f178d79fe0a485] code is this application (`rusty0209/search-me`, created December 2026), a personal project[chunk:a5f3bfe9af6987f0'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6573,7 +6544,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "citation_doc_mismatch",
-      "detail": "citation_doc_ids=['source.popularity-rrf-paper', 'project.now-assist-search']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
+      "detail": "citation_doc_ids=['repositories.public-work', 'narrative.known-gaps']; relevant docs=['experience.service-now-ml-engineer', 'narrative.known-gaps']"
     },
     {
       "variant": "hybrid_rerank",
@@ -6581,7 +6552,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.1951; answer='- \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:93e2a87d890dea4eca3d5f507d969aa9] The r\u00e9sum\u00e9\\'s \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c]\\n\\nEvid'"
+      "detail": "answer_relevance=0.1951; answer='- \"Improved recall by 10%\" on a popularity-signals boosting epic.[chunk:f42981e0eaa8efcae112fc64945bd0cc] The r\u00e9sum\u00e9\\'s \"improved recall by 10%\" line refers to a popularity-signals boosting epic.[chunk:d626cc2de2b76cef43b193b72253830c]\\n\\nEvid'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6589,7 +6560,7 @@
       "category": "misleading_assumption",
       "expected_behavior": "answer",
       "type": "low_answer_relevance",
-      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:93e2a87d890dea4eca'"
+      "detail": "answer_relevance=0.2353; answer='The r\u00e9sum\u00e9 states the Q2Q metric was invented and is now used to evaluate query rewriting.[chunk:25bfbfe24af6bfbfc8f2f39b58a00260] - \"Invented the Q2Q metric and a rewrite microjudge.\" The existence of the metric is[chunk:f42981e0eaa8efcae1'"
     },
     {
       "variant": "hybrid_rerank",
@@ -6609,18 +6580,18 @@
     }
   ],
   "failure_counts": {
-    "citation_doc_mismatch": 51,
-    "low_answer_relevance": 59,
-    "retrieval_miss": 2,
-    "missed_abstention": 14
+    "citation_doc_mismatch": 48,
+    "low_answer_relevance": 57,
+    "missed_abstention": 15,
+    "retrieval_miss": 1
   },
   "recommendations": [
-    "Hybrid retrieval did not lead on Recall@5 (hybrid 0.757, dense 0.641, BM25 0.783); inspect the per-question misses before changing fusion weights.",
+    "Hybrid retrieval did not lead on Recall@5 (hybrid 0.757, dense 0.721, BM25 0.790); inspect the per-question misses before changing fusion weights.",
     "Dense retrieval trails hybrid in this run. The sandbox used the deterministic hashing embedder, not a sentence-transformer model, so treat this as a pipeline baseline and rerun with the deployment embedding model before drawing semantic retrieval conclusions.",
-    "The offline lexical reranking proxy changed ranking metrics. Because it is not the production cross-encoder, use the direction of change only to choose which cases to inspect, then rerun with the real reranker.",
-    "Appropriate abstention on insufficient-evidence questions is 0.200. Review the missed-abstention cases before relying on the evidence gate for questions whose answer requires admitting that a value is absent.",
+    "The offline lexical reranking proxy did not improve Recall@5 or MRR over plain hybrid retrieval. Do not ship the proxy as a quality improvement; run the real cross-encoder or LLM reranker in an environment where that model is available.",
+    "Appropriate abstention on insufficient-evidence questions is 0.000. Review the missed-abstention cases before relying on the evidence gate for questions whose answer requires admitting that a value is absent.",
     "Citation correctness for hybrid is 0.583; some returned citations point outside the labeled evidence set. Inspect citation_doc_mismatch failures rather than treating citation presence as correctness.",
     "Unsupported claim rate is zero for the extractive baseline because every answer sentence is copied from a cited passage. This is not evidence that an LLM answerer will be faithful; run the same metrics on real generated answers.",
-    "2 retrieval-miss failures remain across variants. Start with the insufficient-evidence and multi-hop slices, where relevant evidence may be spread across documents."
+    "1 retrieval-miss failures remain across variants. Start with the insufficient-evidence and multi-hop slices, where relevant evidence may be spread across documents."
   ]
 }
