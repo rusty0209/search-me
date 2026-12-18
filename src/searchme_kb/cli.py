@@ -29,7 +29,7 @@ def _print(payload: dict, as_json: bool, human: list[str]) -> None:
 def _resolve_store(args: argparse.Namespace, settings: Settings):
     name = args.store
     if name == "auto":
-        name = "qdrant" if settings.qdrant_url else "memory"
+        name = "faiss"
     if name == "memory" and not args.dry_run:
         print("note: using in-memory store, nothing is persisted", file=sys.stderr)
     return build_store(name, settings)
@@ -166,9 +166,9 @@ def build_parser() -> argparse.ArgumentParser:
         sub_parser.add_argument("--dry-run", action="store_true", help="no store or ledger writes")
         sub_parser.add_argument("--prune", action="store_true", help="delete documents that vanished")
         sub_parser.add_argument("--public-only", action="store_true", help="skip private documents")
-        sub_parser.add_argument("--collection", default=None, help="override Qdrant collection")
+        sub_parser.add_argument("--collection", default=None, help="override the index name")
         sub_parser.add_argument(
-            "--store", choices=["auto", "memory", "qdrant"], default="auto", help="vector store"
+            "--store", choices=["auto", "memory", "faiss"], default="auto", help="vector store (auto = persistent local FAISS index)"
         )
         sub_parser.add_argument(
             "--reset",

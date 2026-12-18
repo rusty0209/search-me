@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import sys
+import tempfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -123,8 +124,7 @@ def test_stdio_client_can_initialize_and_list_tools():
     env = dict(os.environ)
     env.update({
         "PYTHONPATH": str(root / "src"),
-        "QDRANT_URL": "",
-        "QDRANT_API_KEY": "",
+        "INDEX_DIR": tempfile.mkdtemp(prefix="searchme-mcp-index-"),
         "EMBEDDING_PROVIDER": "hashing",
         "EMBEDDING_MODEL": "hashing-64",
         "EMBEDDING_DIM": "64",

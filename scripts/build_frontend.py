@@ -436,7 +436,7 @@ def site_header(prefix: str, current: str) -> str:
               {item("Evidence", "evidence.html", "evidence")}
               {item("About", "about.html", "about")}
             </nav>
-            <span class="api-state" data-api-state="checking">Checking API</span>
+            <span class="api-state" data-api-state="checking">Static search</span>
           </div>
         </header>
         """

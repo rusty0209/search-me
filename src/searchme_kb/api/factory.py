@@ -100,7 +100,7 @@ def create_app(
     metrics = Metrics()
     ingest_lock = threading.Lock()
     if service is None:
-        store = store or build_store("qdrant" if settings.qdrant_url else "memory", settings)
+        store = store or build_store("faiss", settings)
         embedder = embedder or build_embedder_or_fallback(settings)
         service = RAGService(
             settings,
@@ -125,10 +125,9 @@ def create_app(
         if settings.auto_ingest_on_startup:
 
             def sync() -> None:
-                # Runs in the background so the port opens immediately and Render's health
-                # check is not blocked. The persistent vector store keeps serving the last
-                # synced corpus while this runs. Authoritative mode makes the store mirror
-                # the checked-out knowledge directory even though the ledger is ephemeral.
+                # Runs in the background so the port opens immediately. The persistent local
+                # index keeps serving the last synced corpus while this runs. Authoritative
+                # mode makes the index mirror the knowledge directory.
                 with ingest_lock:
                     try:
                         try:
@@ -311,7 +310,7 @@ def create_app(
 
     @app.get("/healthz")
     def liveness() -> dict[str, str]:
-        """Process liveness only. It touches no dependency, so it cannot flap with Qdrant."""
+        """Process liveness only. It touches no dependency, so it cannot flap with the index."""
         return {"status": "ok"}
 
     @app.get("/health")

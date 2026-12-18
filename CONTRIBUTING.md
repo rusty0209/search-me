@@ -17,8 +17,7 @@ PYTHONPATH=src python scripts/evaluate.py --check-baseline
 git diff --check
 ```
 
-The same three checks run in `.github/workflows/kb-ci.yml`. Render deploys the API only when
-these checks pass (`autoDeployTrigger: checksPass`), so a red CI run blocks a backend deploy.
+The same three checks run in `.github/workflows/kb-ci.yml`. The Pages workflow publishes the static frontend only.
 
 ## Rules
 

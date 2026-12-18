@@ -33,7 +33,7 @@ searchme_kb.mcp.service.CandidateKnowledgeTools
                -> retrieve, select/reject, cross-check, assess, report, trace
         |
         v
-configured VectorStore (Qdrant in normal use; in-memory store in tests)
+configured VectorStore (local FAISS index in normal use; in-memory store in tests)
 ```
 
 The MCP package is under `src/searchme_kb/mcp/`:
@@ -54,7 +54,7 @@ Every tool forces a public visibility filter before retrieval:
   records only.
 - Tool responses omit local `source_path` bookkeeping. Retrieved records keep public
   source URLs, titles, document IDs, evidence grades, and claim status.
-- No API keys, ingest token, Qdrant credential, or LLM credential is returned.
+- No API keys, ingest token, or LLM credential is returned.
 - Search and tool responses never call the answer-generation endpoint. The investigation
   tool uses the existing extractive agent, not an LLM-authored biography.
 
@@ -93,7 +93,7 @@ From the repository root:
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[mcp,qdrant,embeddings]"
+pip install -e ".[mcp,local]"
 ```
 
 Index the knowledge base with the same embedding configuration the MCP process will use:
@@ -102,7 +102,7 @@ Index the knowledge base with the same embedding configuration the MCP process w
 PYTHONPATH=src python3 -m searchme_kb ingest --knowledge knowledge --prune
 ```
 
-The MCP server reads the same `QDRANT_*` and `EMBEDDING_*` environment variables as the
+The MCP server reads the same `INDEX_DIR`, `INDEX_NAME` and `EMBEDDING_*` environment variables as the
 API. No separate database or copy of the corpus is created.
 
 ## Client setup
@@ -118,9 +118,8 @@ deployment.
     "search-me": {
       "command": "/absolute/path/to/search-me/.venv/bin/searchme-mcp",
       "env": {
-        "QDRANT_URL": "https://your-qdrant-endpoint",
-        "QDRANT_API_KEY": "<from-your-secret-store>",
-        "QDRANT_COLLECTION": "search_me_chunks",
+        "INDEX_DIR": "/absolute/path/to/search-me/data/index",
+        "INDEX_NAME": "search_me_chunks",
         "EMBEDDING_PROVIDER": "hashing",
         "EMBEDDING_MODEL": "hashing-256",
         "EMBEDDING_DIM": "256"
@@ -130,8 +129,7 @@ deployment.
 }
 ```
 
-If Qdrant does not require a key, omit `QDRANT_API_KEY`. Keep real credentials in the
-client's secret configuration, never in this repository.
+The MCP server needs no API key. Never put credentials in this repository.
 
 ### Generic stdio client
 
@@ -140,8 +138,8 @@ client's secret configuration, never in this repository.
   "command": "/absolute/path/to/search-me/.venv/bin/python",
   "args": ["-m", "searchme_kb.mcp"],
   "env": {
-    "QDRANT_URL": "https://your-qdrant-endpoint",
-    "QDRANT_COLLECTION": "search_me_chunks",
+    "INDEX_DIR": "/absolute/path/to/search-me/data/index",
+    "INDEX_NAME": "search_me_chunks",
     "EMBEDDING_PROVIDER": "hashing",
     "EMBEDDING_MODEL": "hashing-256",
     "EMBEDDING_DIM": "256"
@@ -252,5 +250,5 @@ in-memory vector store, a hashing embedder, public and private fixture documents
 global private-access setting. It verifies structured output, validation errors, missing
 projects, public-only retrieval, and the private-project boundary.
 
-The tests do not connect to a live Qdrant instance, call an external LLM, or exercise a
+The tests do not use a real embedding model, call an external LLM, or exercise a
 third-party MCP client. Those remain deployment checks.

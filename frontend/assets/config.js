@@ -1,9 +1,11 @@
 /*
  * Public runtime configuration. Never put API keys or private tokens here.
- * For a local FastAPI server, the frontend defaults to http://localhost:8000.
- * For a deployed API, set this to its public origin, for example:
- * window.SEARCH_ME_CONFIG = { apiBaseUrl: "https://api.example.com" };
- * The backend must allow this site's origin through CORS_ORIGINS.
+ *
+ * Leave apiBaseUrl empty. The public GitHub Pages site is fully static: search is BM25 in the
+ * browser and no API request is ever made. When the page is opened from localhost, it tries the
+ * local FastAPI backend at http://localhost:8000 and falls back to static search if that is down.
+ * Only set apiBaseUrl if you host a backend yourself; it must be an https origin with CORS_ORIGINS
+ * set to this site's origin.
  */
 window.SEARCH_ME_CONFIG = {
   apiBaseUrl: ""

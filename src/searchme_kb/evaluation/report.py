@@ -41,7 +41,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Generated: {report['generated_at']}",
         "",
         "This report is generated from an actual run. It does not use an external LLM, "
-        "Qdrant, or a cross-encoder model.",
+        "a persistent vector index, or a cross-encoder model unless the environment below says so.",
         "",
         "## Measured environment",
         "",
@@ -51,10 +51,10 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "The sandbox has no sentence-transformers model, no Qdrant instance, and no LLM "
-            "key. Dense retrieval therefore uses the deterministic hashing embedder, and the "
-            "reranking variant uses an offline lexical reranking proxy. Generation metrics "
-            "measure a deterministic extractive answerer, not an LLM.",
+            "Dense retrieval uses the embedder named above (the default offline run uses the "
+            "deterministic hashing embedder, which is lexical rather than semantic). The "
+            "reranking variant uses the reranker named above. Generation metrics measure a "
+            "deterministic extractive answerer, not an LLM.",
             "",
             "## Summary at primary K",
             "",

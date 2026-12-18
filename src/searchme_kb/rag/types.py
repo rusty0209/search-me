@@ -16,7 +16,7 @@ def _as_tuple(value: Any) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class ChunkRecord:
-    """A chunk as stored in Qdrant, without the vector."""
+    """A chunk as stored in the vector index, without the vector."""
 
     chunk_id: str
     doc_id: str

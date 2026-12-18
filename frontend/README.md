@@ -36,20 +36,27 @@ SITE_URL=https://example.com/search-me python3 scripts/build_frontend.py
 The build writes `assets/data.js`, every `projects/*.html` page, `sitemap.xml`,
 `robots.txt`, `.nojekyll`, and `404.html`. Do not hand-edit generated files.
 
-## API configuration
+## Public mode and local mode
 
-`assets/config.js` contains a public `apiBaseUrl` and no credentials. Leave it empty for
-same-origin deployment. When the frontend runs on `localhost`, it defaults to
-`http://localhost:8000`; set an explicit URL for a deployed API.
+The site has no required backend. `assets/config.js` holds a public `apiBaseUrl`, empty by
+default, and no credentials.
 
-The backend must allow the frontend origin through `CORS_ORIGINS`, for example:
+- Public (any host other than localhost, such as GitHub Pages): fully static. Search is BM25
+  in the browser over `assets/data.js`. No request is sent to any API. The Ask page shows
+  keyword evidence and says plainly that it is not an AI answer.
+- Local (opened from `localhost`): the page calls the FastAPI backend at
+  `http://localhost:8000` for semantic search, `/api/ask` and the investigation trace. If the
+  backend is not running it falls back to the same static BM25 search and says so.
+- Hosted backend (optional, your own): set `apiBaseUrl` to its bare https origin and allow the
+  site origin in the backend's `CORS_ORIGINS`.
+
+For local mode the backend must allow the frontend origin:
 
 ```bash
-CORS_ORIGINS=http://localhost:8080,https://rusty0209.github.io
+CORS_ORIGINS=http://localhost:8080
 ```
 
-Never put backend API keys, ingest tokens, or private credentials in this directory.
-The browser calls only the public search and investigation endpoints.
+Never put API keys, ingest tokens, or private credentials in this directory.
 
 ## Local preview
 

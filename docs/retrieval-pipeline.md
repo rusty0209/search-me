@@ -12,7 +12,7 @@ tested without a vector store.
 
 1. query normalization
 2. optional query rewriting
-3. dense retrieval (Qdrant)
+3. dense retrieval (local FAISS index)
 4. sparse retrieval (BM25)
 5. hybrid fusion (weighted RRF)
 6. optional cross-encoder reranking
@@ -24,7 +24,7 @@ tested without a vector store.
 query
   -> normalize
   -> [optional rewrite -> extra query variants]
-  -> dense (Qdrant) + sparse (BM25) per query variant
+  -> dense (FAISS) + sparse (BM25) per query variant
   -> weighted reciprocal rank fusion
   -> [optional cross-encoder rerank of the fused head]
   -> context selection under a token budget
@@ -65,13 +65,13 @@ with `QUERY_REWRITE_WEIGHT` (default 0.5). This stage is off by default
 `retrieval_metadata.errors[].stage = "rewrite"` and retrieval continues with the
 original query. Rewrites are not trusted as facts; they only produce more candidates.
 
-## 3. Dense vector retrieval with Qdrant
+## 3. Dense vector retrieval with FAISS
 
 **Why:** dense retrieval finds paraphrases and semantic neighbours that do not share
 literal terms. It is the only stage that uses the embedding model.
 
 **Implementation:** the retriever embeds each normalized query variant and calls the
-repository, which asks the vector store for `DENSE_LIMIT` nearest chunks. Qdrant filters
+repository, which asks the vector store for `DENSE_LIMIT` nearest chunks. The store filters
 are built from the request metadata filter, so filtering happens server-side. The
 in-memory store implements the same interface for tests.
 
@@ -203,7 +203,7 @@ terms and the coverage score.
 
 `RetrievalFilters` supports `doc_types`, `evidence_grades`, `claim_statuses`, `doc_ids`,
 `technologies`, `tags` and `visibilities`. Values within a field are OR; fields are AND.
-Filters are pushed into Qdrant and applied again in the repository and BM25 predicate.
+Filters are applied in the vector store and again again in the repository and BM25 predicate.
 Private documents are forced to `visibilities: ["public"]` unless
 `ALLOW_PRIVATE_DOCUMENTS=true`. `/api/sources`, `/api/projects` and project detail only
 expose public documents.

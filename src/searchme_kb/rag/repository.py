@@ -1,8 +1,7 @@
 """Chunk repository over a vector store.
 
 Dense retrieval and payload scans go through one adapter so the API and tests do not
-depend on Qdrant types. Metadata filters are pushed into the store (server-side for
-Qdrant) and re-applied here as a defence against adapter drift.
+depend on a vector-store implementation. Metadata filters are pushed into the store and re-applied here as a defence against adapter drift.
 """
 
 from __future__ import annotations

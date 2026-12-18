@@ -126,7 +126,7 @@ harness check, not as production reranker performance.
 
 ## Limits
 
-- **No live Qdrant was used.** The run uses the in-memory store.
+- **The FAISS store was not used.** The run uses the in-memory store.
 - **No sentence-transformer model was used.** “Dense” uses the deterministic
   `hashing-256` embedder, so it is a pipeline baseline rather than semantic retrieval.
 - **No cross-encoder was used.** The reranking variant is an explicitly labeled offline

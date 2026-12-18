@@ -108,7 +108,7 @@ def _header(scope: dict[str, Any], name: bytes) -> str:
 def client_ip(scope: dict[str, Any], *, trust_proxy: bool) -> str:
     """Client address. Forwarded headers are honoured only when explicitly trusted.
 
-    Render terminates TLS and appends the real client to ``X-Forwarded-For``. Trusting the
+    A reverse proxy terminates TLS and appends the real client to ``X-Forwarded-For``. Trusting the
     header when the app is directly reachable would let any caller pick their own rate-limit
     key, so the default is to use the socket peer.
     """

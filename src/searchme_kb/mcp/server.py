@@ -43,7 +43,7 @@ claims, or expertise from technology tags. Private documents are never returned.
 
 def _runtime_tools() -> CandidateKnowledgeTools:
     settings = Settings.from_env()
-    store = build_store("qdrant" if settings.qdrant_url else "memory", settings)
+    store = build_store("faiss", settings)
     embedder = build_embedder(settings)
     service = RAGService(settings, store, embedder)
     return CandidateKnowledgeTools(service, InvestigationAgent(service))

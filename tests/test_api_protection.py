@@ -289,7 +289,6 @@ def _production_settings(settings, **overrides):
     values = dict(
         environment="production",
         cors_origins=(ORIGIN,),
-        qdrant_url="https://example.cloud.qdrant.io",
         ingest_token=TOKEN,
         allow_hashing_embeddings=True,
     )
@@ -301,7 +300,7 @@ def test_production_requires_safe_configuration(settings):
     assert _production_settings(settings).production_problems() == []
     bad = dataclasses.replace(settings, environment="production")
     problems = " ".join(bad.production_problems())
-    for name in ("CORS_ORIGINS", "QDRANT_URL", "INGEST_TOKEN"):
+    for name in ("CORS_ORIGINS", "INGEST_TOKEN"):
         assert name in problems
 
     cases = {

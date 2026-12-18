@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Verify a deployed Search Me backend and, optionally, its GitHub Pages frontend.
+"""Verify the published static Search Me site, and optionally a local or self-hosted backend.
 
 Usage:
-    python scripts/deploy_check.py --api https://search-me-api.onrender.com \
-        --frontend https://rusty0209.github.io/search-me/
+    python scripts/deploy_check.py --frontend https://rusty0209.github.io/search-me/
+    python scripts/deploy_check.py --api http://localhost:8000     # local backend smoke check
 
-Exit status is non-zero if any check fails. Nothing here needs a secret. Free Render
-instances sleep, so the first request is retried to ride out a cold start.
+The public site is fully static and needs no backend. Exit status is non-zero if any check
+fails. Nothing here needs a secret.
 """
 from __future__ import annotations
 
@@ -177,12 +177,18 @@ class Checker:
                 f"status={cfg.status}",
             )
         else:
-            self.record("frontend config.js reachable", cfg.status == 200, f"status={cfg.status}")
+            self.record(
+                "frontend is static (config.js has no API URL)",
+                cfg.status == 200 and 'apiBaseUrl: ""' in text,
+                f"status={cfg.status}",
+            )
+            data = self.fetch("GET", base + "assets/data.js", {}, None)
+            self.record("frontend knowledge export (data.js) reachable", data.status == 200 and len(data.body) > 1000, f"status={data.status}")
 
 
 def main(argv: list[str] | None = None, fetch: Fetch = urllib_fetch) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--api", help="Backend base URL, for example https://search-me-api.onrender.com")
+    parser.add_argument("--api", help="Backend base URL to smoke-test, for example http://localhost:8000")
     parser.add_argument("--frontend", help="Frontend URL, for example https://rusty0209.github.io/search-me/")
     parser.add_argument("--allow-docs", action="store_true", help="Do not require /docs to be hidden")
     args = parser.parse_args(argv)

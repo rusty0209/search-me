@@ -27,7 +27,7 @@
       <nav id="site-nav" class="site-nav" aria-label="Primary">
         <a href="search.html" aria-current="page">Search</a><a href="ask.html">Ask</a><a href="projects/index.html">Projects</a><a href="evidence.html">Evidence</a><a href="about.html">About</a>
       </nav>
-      <span class="api-state" data-api-state="checking">Checking API</span>
+      <span class="api-state" data-api-state="checking">Static search</span>
     </div>
   </header>
 
@@ -35,7 +35,7 @@
     <header class="search-page-hero shell">
       <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>Evidence search</p>
       <h1>Find the passage.<br><span class="muted">Then judge the claim.</span></h1>
-      <p class="lede">Results link to public records and show their claim status. When the API is unavailable, a clearly labeled local keyword demo keeps the interface usable without pretending to reproduce backend ranking.</p>
+      <p class="lede">Results link to public records and show their claim status. On this public site search is BM25 keyword matching that runs in your browser over a pre-generated export. There is no server, no embeddings and no AI model.</p>
       <form id="search-form" class="search-box search-page-form" role="search" method="get" action="search.html" onsubmit="return false">
         <label class="sr-only" for="search-input">Search public records</label>
         <input id="search-input" name="q" type="search" placeholder="Search retrieval, evaluation, LLM serving, query rewriting…" autocomplete="off">

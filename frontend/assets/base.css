@@ -121,6 +121,7 @@ hr { border: 0; border-top: 1px solid var(--line); }
 .api-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .api-state[data-api-state="live"] { color: var(--positive); }
 .api-state[data-api-state="demo"] { color: var(--warning); }
+.api-state[data-api-state="static"] { color: var(--dim); }
 
 /* Buttons and fields */
 .btn {

@@ -33,19 +33,10 @@ jobs:
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: python scripts/build_frontend.py
-      - name: Write public runtime config
-        env:
-          # Repository variable (Settings > Secrets and variables > Actions > Variables).
-          # It is a public URL, not a secret. Empty means demo-corpus mode.
-          API_URL: ${{ vars.SEARCH_ME_API_URL }}
+      - name: Confirm the site is fully static
         run: |
-          API_URL="${API_URL%/}"
-          if [ -n "$API_URL" ] && ! printf '%s' "$API_URL" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]+)?$'; then
-            echo "SEARCH_ME_API_URL must be a bare https origin such as https://search-me-api.onrender.com" >&2
-            exit 1
-          fi
-          printf '/* Generated at build time. Public values only. */\nwindow.SEARCH_ME_CONFIG = {\n  apiBaseUrl: "%s"\n};\n' "$API_URL" > frontend/assets/config.js
-          cat frontend/assets/config.js
+          # No backend exists for the public site: the API base URL must stay empty.
+          grep -q 'apiBaseUrl: ""' frontend/assets/config.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -70,11 +61,5 @@ jobs:
           python-version: "3.12"
       - name: Verify the published site
         env:
-          API_URL: ${{ vars.SEARCH_ME_API_URL }}
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: |
-          if [ -n "$API_URL" ]; then
-            python scripts/deploy_check.py --api "${API_URL%/}" --frontend "$SITE"
-          else
-            python scripts/deploy_check.py --frontend "$SITE"
-          fi
+        run: python scripts/deploy_check.py --frontend "$SITE"

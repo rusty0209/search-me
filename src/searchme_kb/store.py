@@ -1,9 +1,12 @@
-"""Vector store adapters."""
+"""Vector stores: an in-memory fake for tests and a persistent local FAISS-backed store."""
 
 from __future__ import annotations
 
+import json
 import math
+import os
 import uuid
+from pathlib import Path
 from typing import Any, Protocol
 
 from .config import Settings
@@ -13,7 +16,7 @@ _NAMESPACE = uuid.UUID("6f9619ff-8b86-d011-b42d-00c04fc964ff")
 
 
 def point_id(chunk_id: str) -> str:
-    """Qdrant accepts UUIDs or integers only, so map chunk ids into a fixed namespace."""
+    """Deterministic point id for a chunk id (a UUID in a fixed namespace)."""
     return str(uuid.uuid5(_NAMESPACE, chunk_id))
 
 
@@ -21,7 +24,7 @@ def matches_payload_filters(payload: dict[str, Any], filters: dict[str, list[str
     """True when every requested field matches at least one requested value.
 
     Lists are OR within a field and AND across fields. Array payload fields (tags,
-    technologies) match when any element matches, mirroring Qdrant ``MatchAny``.
+    technologies) match when any element matches, .
     """
     if not filters:
         return True
@@ -158,123 +161,172 @@ class InMemoryVectorStore:
         return [dict(point.payload) for point in self.points.values()]
 
 
-class QdrantVectorStore:
-    """Qdrant adapter. The client is imported lazily so tests need no extra dependency."""
+class LocalVectorStore:
+    """Persistent local vector store: exact cosine search on disk, no server and no API key.
+
+    Vectors live in a FAISS ``IndexFlatIP`` over L2-normalised vectors, so inner product equals
+    cosine similarity. When ``faiss`` is not installed the same files are searched with NumPy.
+    Payloads, point ids, the vector dimension and the embedding model are stored next to the
+    index in ``records.json``. Every mutation is written atomically, so the index survives a
+    restart. Exact search is appropriate for a personal corpus of thousands of chunks.
+    """
+
+    SCHEMA = 1
 
     def __init__(self, settings: Settings) -> None:
-        if not settings.qdrant_url:
-            raise RuntimeError("QDRANT_URL must be set for the qdrant store")
         try:
-            from qdrant_client import QdrantClient
+            import numpy as np
         except ImportError as exc:  # pragma: no cover - optional dependency
             raise RuntimeError(
-                "Qdrant store needs qdrant-client: pip install 'searchme-kb[qdrant]'"
+                "The local vector store needs numpy and faiss-cpu: pip install 'searchme-kb[local]'"
             ) from exc
-        self.collection = settings.collection
-        self._client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None)
+        self._np = np
+        try:
+            import faiss
+        except ImportError:  # pragma: no cover - numpy fallback
+            faiss = None
+        self._faiss = faiss
+        self.backend = "faiss" if faiss is not None else "numpy"
+        self.directory = Path(settings.index_dir) / settings.collection
+        self._ids: list[str] = []
+        self._payloads: list[dict[str, Any]] = []
+        self._matrix = np.zeros((0, 0), dtype="float32")
+        self._index: Any = None
+        self.dim: int | None = None
+        self.model: str | None = None
+        self._load()
 
-    def _collection_exists(self) -> bool:
-        return self.collection in [c.name for c in self._client.get_collections().collections]
+    # --- persistence ---------------------------------------------------------------
+    @property
+    def _records_path(self) -> Path:
+        return self.directory / "records.json"
 
-    def _collection_dim(self) -> int | None:
-        params = self._client.get_collection(self.collection).config.params
-        vectors = getattr(params, "vectors", None)
-        size = getattr(vectors, "size", None)
-        if size is None and isinstance(vectors, dict) and vectors:  # named vectors
-            size = getattr(next(iter(vectors.values())), "size", None)
-        return int(size) if size is not None else None
+    @property
+    def _index_path(self) -> Path:
+        return self.directory / "vectors.npy"
 
-    def _indexed_models(self, limit: int = 256) -> set[str]:
-        """Embedding models recorded in chunk payloads (a bounded sample of the collection)."""
-        records, _ = self._client.scroll(
-            collection_name=self.collection,
-            with_payload=["embedding_model"],
-            with_vectors=False,
-            limit=limit,
-        )
-        return {
-            str(r.payload["embedding_model"]) for r in records if r.payload and r.payload.get("embedding_model")
+    def _load(self) -> None:
+        if not self._records_path.exists() or not self._index_path.exists():
+            return
+        records = json.loads(self._records_path.read_text(encoding="utf-8"))
+        matrix = self._np.load(self._index_path)
+        if records.get("schema") != self.SCHEMA or matrix.shape[0] != len(records["ids"]):
+            raise RuntimeError(
+                f"local index at {self.directory} is corrupt or from another version; "
+                "rebuild it with `python -m searchme_kb reindex --reset`"
+            )
+        self._ids = list(records["ids"])
+        self._payloads = list(records["payloads"])
+        self.dim = records.get("dim")
+        self.model = records.get("model")
+        self._matrix = matrix.astype("float32", copy=False)
+        self._rebuild_index()
+
+    def _rebuild_index(self) -> None:
+        if self._faiss is not None and self._matrix.size:
+            self._index = self._faiss.IndexFlatIP(self._matrix.shape[1])
+            self._index.add(self._matrix)
+        else:
+            self._index = None
+
+    def _save(self) -> None:
+        self.directory.mkdir(parents=True, exist_ok=True)
+        records = {
+            "schema": self.SCHEMA,
+            "dim": self.dim,
+            "model": self.model,
+            "ids": self._ids,
+            "payloads": self._payloads,
         }
+        for path, writer in (
+            (self._index_path, lambda handle: self._np.save(handle, self._matrix)),
+            (self._records_path, lambda handle: handle.write(json.dumps(records).encode("utf-8"))),
+        ):
+            tmp = path.with_suffix(path.suffix + ".tmp")
+            with tmp.open("wb") as handle:
+                writer(handle)
+            os.replace(tmp, path)
+
+    def _normalise(self, vectors: Any) -> Any:
+        np = self._np
+        array = np.asarray(vectors, dtype="float32")
+        if array.ndim == 1:
+            array = array.reshape(1, -1)
+        norms = np.linalg.norm(array, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        return array / norms
+
+    # --- VectorStore protocol -----------------------------------------------------
+    def _models(self) -> set[str]:
+        return {str(p.get("embedding_model") or "") for p in self._payloads} - {""}
 
     def compatibility(self, dim: int, model: str) -> str | None:
-        """Why the active embedder cannot use this collection, or None if it can.
-
-        Dimension comes from the collection config, and the model name from the
-        ``embedding_model`` payload written with every chunk.
-        """
-        if not self._collection_exists():
+        if not self._ids:
             return None
-        return mismatch_message(self._collection_dim(), self._indexed_models(), dim, model)
+        return mismatch_message(self.dim, self._models(), dim, model)
 
     def ensure(self, dim: int, model: str) -> None:
-        from qdrant_client import models as qm
-
-        if self._collection_exists():
-            problem = self.compatibility(dim, model)
-            if problem:
-                raise EmbeddingMismatchError(f"{problem}. {REINDEX_HINT}")
-        else:
-            self._client.create_collection(
-                collection_name=self.collection,
-                vectors_config=qm.VectorParams(size=dim, distance=qm.Distance.COSINE),
-            )
-        for field in (
-            "doc_id",
-            "doc_type",
-            "evidence_grade",
-            "claim_status",
-            "visibility",
-            "tags",
-            "technologies",
-        ):
-            self._client.create_payload_index(
-                collection_name=self.collection,
-                field_name=field,
-                field_schema=qm.PayloadSchemaType.KEYWORD,
-            )
+        problem = self.compatibility(dim, model)
+        if problem:
+            raise EmbeddingMismatchError(f"{problem}. {REINDEX_HINT}")
+        self.dim = dim
+        self.model = model
 
     def upsert(self, points: list[VectorPoint]) -> None:
-        from qdrant_client import models as qm
-
         if not points:
             return
-        self._client.upsert(
-            collection_name=self.collection,
-            points=[
-                qm.PointStruct(id=point.id, vector=point.vector, payload=point.payload)
-                for point in points
-            ],
-            wait=True,
-        )
-
-    def _filter(self, doc_id: str) -> Any:
-        from qdrant_client import models as qm
-
-        return qm.Filter(must=[qm.FieldCondition(key="doc_id", match=qm.MatchValue(value=doc_id))])
+        np = self._np
+        positions = {point_id_: i for i, point_id_ in enumerate(self._ids)}
+        new_rows = self._normalise([point.vector for point in points])
+        if self._matrix.size and self._matrix.shape[1] != new_rows.shape[1]:
+            raise EmbeddingMismatchError(
+                f"collection vectors have {self._matrix.shape[1]} dimensions but new vectors have "
+                f"{new_rows.shape[1]}. {REINDEX_HINT}"
+            )
+        matrix = self._matrix if self._matrix.size else np.zeros((0, new_rows.shape[1]), dtype="float32")
+        appended: list[Any] = []
+        for point, row in zip(points, new_rows):
+            if point.id in positions:
+                matrix[positions[point.id]] = row
+                self._payloads[positions[point.id]] = dict(point.payload)
+            else:
+                positions[point.id] = len(self._ids) + len(appended)
+                self._ids.append(point.id)
+                self._payloads.append(dict(point.payload))
+                appended.append(row)
+        if appended:
+            matrix = np.vstack([matrix, np.vstack(appended)])
+        self._matrix = matrix
+        if self.dim is None:
+            self.dim = int(matrix.shape[1])
+        self._rebuild_index()
+        self._save()
 
     def delete_doc(self, doc_id: str) -> None:
-        from qdrant_client import models as qm
+        keep = [i for i, p in enumerate(self._payloads) if p.get("doc_id") != doc_id]
+        if len(keep) == len(self._ids):
+            return
+        self._ids = [self._ids[i] for i in keep]
+        self._payloads = [self._payloads[i] for i in keep]
+        self._matrix = self._matrix[keep] if keep else self._np.zeros((0, 0), dtype="float32")
+        self._rebuild_index()
+        self._save()
 
-        condition = self._filter(doc_id)
-        if hasattr(qm, "FilterSelector"):
-            selector = qm.FilterSelector(filter=condition)
-        else:  # newer clients renamed the selector type
-            selector = qm.Filter(filter=condition)
-        self._client.delete(
-            collection_name=self.collection, points_selector=selector, wait=True
-        )
+    def count(self) -> int:
+        return len(self._ids)
 
-    def _filters(self, filters: dict[str, list[str]] | None) -> Any:
-        from qdrant_client import models as qm
+    def doc_ids(self) -> set[str]:
+        return {str(p.get("doc_id")) for p in self._payloads}
 
-        if not filters:
-            return None
-        conditions = [
-            qm.FieldCondition(key=field, match=qm.MatchAny(any=[str(v) for v in values]))
-            for field, values in filters.items()
-            if values
-        ]
-        return qm.Filter(must=conditions) if conditions else None
+    def reset(self) -> None:
+        self._ids, self._payloads = [], []
+        self._matrix = self._np.zeros((0, 0), dtype="float32")
+        self._index = None
+        self.dim = None
+        self.model = None
+        for path in (self._records_path, self._index_path):
+            if path.exists():
+                path.unlink()
 
     def search(
         self,
@@ -282,75 +334,38 @@ class QdrantVectorStore:
         limit: int,
         filters: dict[str, list[str]] | None = None,
     ) -> list[SearchHit]:
-        query_filter = self._filters(filters)
-        if hasattr(self._client, "query_points"):
-            response = self._client.query_points(
-                collection_name=self.collection,
-                query=vector,
-                query_filter=query_filter,
-                limit=limit,
-                with_payload=True,
-            )
-            points = response.points
-        else:  # pragma: no cover - older qdrant-client
-            points = self._client.search(
-                collection_name=self.collection,
-                query_vector=vector,
-                query_filter=query_filter,
-                limit=limit,
-                with_payload=True,
-            )
-        return [
-            SearchHit(id=str(point.id), score=float(point.score), payload=dict(point.payload or {}))
-            for point in points
-        ]
+        if not self._ids or limit <= 0:
+            return []
+        query = self._normalise(vector)
+        if query.shape[1] != self._matrix.shape[1]:
+            return []
+        # Exact search over everything, then filter: payload filters are rare and the corpus
+        # is small, so this stays simple and returns the true top ``limit`` after filtering.
+        total = len(self._ids)
+        if self._index is not None:
+            scores, rows = self._index.search(query, total)
+            ranked = [(int(r), float(s)) for r, s in zip(rows[0], scores[0]) if r >= 0]
+        else:
+            all_scores = (self._matrix @ query[0]).tolist()
+            ranked = sorted(enumerate(all_scores), key=lambda item: -item[1])
+        hits: list[SearchHit] = []
+        for row, score in ranked:
+            payload = self._payloads[row]
+            if not matches_payload_filters(payload, filters):
+                continue
+            hits.append(SearchHit(id=self._ids[row], score=score, payload=dict(payload)))
+            if len(hits) >= limit:
+                break
+        hits.sort(key=lambda hit: (-hit.score, hit.id))
+        return hits
 
     def payloads(self) -> list[dict[str, Any]]:
-        records: list[dict[str, Any]] = []
-        offset = None
-        seen_offsets: set[str] = set()
-        while True:
-            page, offset = self._client.scroll(
-                collection_name=self.collection,
-                with_payload=True,
-                with_vectors=False,
-                limit=512,
-                offset=offset,
-            )
-            records.extend(dict(record.payload or {}) for record in page)
-            if offset is None or str(offset) in seen_offsets:
-                return records
-            seen_offsets.add(str(offset))
-
-    def count(self) -> int:
-        return int(self._client.count(collection_name=self.collection, exact=True).count)
-
-    def doc_ids(self) -> set[str]:
-        ids: set[str] = set()
-        offset = None
-        while True:
-            records, offset = self._client.scroll(
-                collection_name=self.collection,
-                with_payload=["doc_id"],
-                with_vectors=False,
-                limit=512,
-                offset=offset,
-            )
-            for record in records:
-                if record.payload and record.payload.get("doc_id"):
-                    ids.add(str(record.payload["doc_id"]))
-            if offset is None:
-                return ids
-
-    def reset(self) -> None:
-        from qdrant_client import models as qm
-
-        self._client.delete_collection(collection_name=self.collection)
+        return [dict(p) for p in self._payloads]
 
 
 def build_store(name: str, settings: Settings) -> VectorStore:
     if name == "memory":
         return InMemoryVectorStore()
-    if name == "qdrant":
-        return QdrantVectorStore(settings)
+    if name in {"local", "faiss"}:
+        return LocalVectorStore(settings)
     raise ValueError(f"unknown store {name!r}")

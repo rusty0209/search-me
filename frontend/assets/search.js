@@ -87,7 +87,7 @@
           '<p class="result-source">Source: <a href="' + S.escapeHtml(href) + '">' + S.escapeHtml(item.doc_id || "record") + "</a>" +
             (item.score_type ? " · " + S.escapeHtml(item.score_type) : "") + "</p>" +
         "</div>" +
-        '<div class="result-score"><span class="score-num">' + S.escapeHtml(S.resultScore(item)) + '</span><span class="score-label">' + (isDemo ? "Local match" : "Relevance") + "</span></div>" +
+        '<div class="result-score"><span class="score-num">' + S.escapeHtml(S.resultScore(item)) + '</span><span class="score-label">' + (isDemo ? "BM25" : "Relevance") + "</span></div>" +
       "</article>";
     }).join("");
   }
@@ -102,6 +102,18 @@
       if (status) status.innerHTML = "";
       if (meta) meta.textContent = "Searching";
     }
+  }
+
+  // Browser-side BM25 over the pre-generated public export. No server and no AI model is involved.
+  function showStatic(query, filters, reason) {
+    const items = S.localSearch(query, filters, { top_k: 12 });
+    renderRows(items, query, true);
+    if (status) {
+      status.innerHTML = reason === "fallback"
+        ? '<div class="status-banner status-banner--demo" role="status"><div><strong>Local API not reachable.</strong> Showing static BM25 keyword results from the public export instead. Start the local backend (see the README) for semantic search and AI answers.</div></div>'
+        : '<div class="status-banner status-banner--demo" role="status"><div><strong>Static keyword search.</strong> Results are BM25 matches computed in your browser over the public knowledge export. This site has no backend and generates no AI answers.</div></div>';
+    }
+    if (meta) meta.textContent = items.length + (items.length === 1 ? " result" : " results") + " · static BM25 in your browser";
   }
 
   async function runSearch() {
@@ -123,6 +135,11 @@
       history.replaceState(null, "", url);
     }
     setLoading(true);
+    if (S.mode === "static") {
+      showStatic(query, filters, "static");
+      setLoading(false);
+      return;
+    }
     try {
       const payload = await S.requestJson("/api/search", {
         method: "POST",
@@ -135,13 +152,8 @@
       const type = payload.retrieval_metadata && payload.retrieval_metadata.retrieval_method;
       if (meta) meta.textContent = items.length + (items.length === 1 ? " result" : " results") + " · live API" + (type ? " · " + type : "");
     } catch (error) {
-      S.setApiState("demo", "Demo corpus");
-      const items = S.localSearch(query, filters, { top_k: 12 });
-      renderRows(items, query, true);
-      if (status) {
-        status.innerHTML = '<div class="status-banner status-banner--demo" role="status"><div><strong>Local demo.</strong> The FastAPI search service was not reachable. These results come from a keyword scan of public records. The scores are local lexical matches, not backend relevance or reranker scores.</div></div>';
-      }
-      if (meta) meta.textContent = items.length + (items.length === 1 ? " result" : " results") + " · local demo";
+      S.setApiState("demo", "Static fallback");
+      showStatic(query, filters, "fallback");
     } finally {
       setLoading(false);
     }

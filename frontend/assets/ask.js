@@ -215,16 +215,16 @@
       passage: result.text,
       claim_status: result.claim_status || doc.claim_status,
       evidence_grade: result.evidence_grade || doc.evidence_grade,
-      support_label: "local demo match",
-      scope_warnings: ["Local keyword demo only. Not retrieved, reranked, selected, or assessed by the investigation API."]
+      support_label: "static BM25 match",
+      scope_warnings: ["Static keyword match only. Not generated, grounded, or assessed by a language model."]
     };
   }
 
-  function demoHtml(query, reason) {
+  function demoHtml(query, reason, isStatic) {
     const results = S.localSearch(query, {}, { top_k: 4 });
     const citations = results.map(demoCitation);
     const lines = [];
-    lines.push("Local demo evidence brief: " + query, "");
+    lines.push("Static evidence brief: " + query, "");
     lines.push("Candidate passages (local keyword matches)", "- These are records to inspect, not confirmed facts or generated claims.");
     if (results.length) {
       results.forEach((result, index) => {
@@ -234,16 +234,16 @@
     } else {
       lines.push("- No public record shared enough specific terms with the question.");
     }
-    lines.push("", "Limitations", "- The FastAPI investigation service was not reachable, so no answer was generated and no agent trace exists.");
-    lines.push("- This is a local keyword scan of the static public corpus. It does not reproduce backend retrieval, reranking, grounding, or cross-checks.");
+    lines.push("", "Limitations", "- No AI answer was generated and no agent trace exists. These are keyword matches only.");
+    lines.push("- This is a BM25 keyword search over the static public corpus. It does not use embeddings, a language model, grounding, or cross-checks.");
     lines.push("", "Evidence gaps", "- Evidence sufficiency was not assessed by the backend.");
     const body = lines.join("\n");
-    return '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Local demo · no agent response</div><div class="assistant-meta">' + S.statusBadge("needs_evidence") + S.badge("demo", "neutral") + "</div></div><div class=\"assistant-body\">" +
-      '<div class="status-banner status-banner--demo ask-demo-note" role="status"><div><strong>Demo mode.</strong> ' + S.escapeHtml(reason || "The FastAPI API was not reachable.") + ' This is not a generated answer or a research trace. It is a local keyword brief over public records, shown so the page remains useful.</div></div>' +
-      '<div class="sufficiency" data-level="demo"><span class="sufficiency__mark" aria-hidden="true"></span><div><h3>Evidence sufficiency · Not assessed</h3><p>The demo did not run the backend\'s evidence checks. Treat the records as leads to inspect, not as a supported conclusion.</p></div></div>' +
+    return '<div class="assistant-head"><div class="assistant-head__title"><span class="signal-dot" aria-hidden="true"></span>Static evidence · no AI answer</div><div class="assistant-meta">' + S.statusBadge("needs_evidence") + S.badge("static", "neutral") + "</div></div><div class=\"assistant-body\">" +
+      '<div class="status-banner status-banner--demo ask-demo-note" role="status"><div><strong>' + (isStatic ? "Static search, not an AI answer." : "Local backend not reachable.") + "</strong> " + S.escapeHtml(isStatic ? "This public site has no backend, so it cannot generate answers. Below are the best keyword matches (BM25) from the public knowledge export. Grounded AI answers run only on the local RAG backend; see the README." : (reason || "The local API could not be reached.") + " Showing static keyword matches instead. Start the backend as described in the README.") + '</div></div>' +
+      '<div class="sufficiency" data-level="demo"><span class="sufficiency__mark" aria-hidden="true"></span><div><h3>Evidence sufficiency · Not assessed</h3><p>No backend evidence checks ran. Treat the records as leads to inspect, not as a supported conclusion.</p></div></div>' +
       '<div class="answer-body">' + answerHtml(body, citations) + "</div>" +
       citationsHtml(citations) +
-      '<details class="trace"><summary>Research trace · unavailable in demo</summary><div class="trace-body"><p class="trace-note">No trace exists because the backend investigation workflow did not run. Make sure the backend is running and the site is configured with its public API base URL.</p></div></details>' +
+      '<details class="trace"><summary>Research trace · unavailable in demo</summary><div class="trace-body"><p class="trace-note">No trace exists because the backend investigation workflow did not run. Run the local backend to get the investigation workflow and its trace.</p></div></details>' +
     "</div>";
   }
 
@@ -326,6 +326,15 @@
     submit.disabled = true;
     input.setAttribute("aria-busy", "true");
     const traceMode = !!(traceBox && traceBox.checked);
+    if (S.mode === "static") {
+      loading.remove();
+      addAssistantHtml(demoHtml(question, "", true));
+      submit.disabled = false;
+      input.removeAttribute("aria-busy");
+      input.value = "";
+      input.focus();
+      return;
+    }
     try {
       // Default: POST /api/ask (retrieval + answer model + citation grounding).
       // Optional: the slower investigation workflow, which returns a research trace.
@@ -344,8 +353,8 @@
         const fallback = !traceMode && error.status === 503 ? await answerWithoutModel(question, message) : null;
         addAssistantHtml(fallback || apiErrorHtml(error));
       } else {
-        S.setApiState("demo", "Demo corpus");
-        addAssistantHtml(demoHtml(question, failureReason(error)));
+        if (S.mode !== "static") S.setApiState("demo", "Static fallback");
+        addAssistantHtml(demoHtml(question, failureReason(error), S.mode === "static"));
       }
     } finally {
       submit.disabled = false;

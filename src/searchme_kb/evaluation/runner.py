@@ -697,7 +697,6 @@ def run_evaluation(
             ),
             "answer_mode": "offline deterministic extractive",
             "llm": "not configured or called",
-            "qdrant": "not used",
         },
         "dataset": {
             "question_count": len(dataset.questions),

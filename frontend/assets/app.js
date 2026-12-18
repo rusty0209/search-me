@@ -66,6 +66,11 @@
 
   // Single place that decides where API calls go. A request is never sent to the page's own
   // origin: GitHub Pages is static and answers POST with HTTP 405.
+  // Modes. "static": public site, no backend exists, so no API request is ever made.
+  // "local": served from localhost, so the FastAPI backend on port 8000 is tried.
+  // "api": an explicit apiBaseUrl was configured (for example a self-hosted backend).
+  const MODE = API_BASE ? "api" : LOCAL_HOSTS.has(location.hostname) ? "local" : "static";
+
   function apiError(code, message) {
     const error = new Error(message);
     error.code = code;
@@ -76,7 +81,7 @@
     let base = API_BASE;
     if (!base && LOCAL_HOSTS.has(location.hostname)) base = DEFAULT_LOCAL_API;
     if (!base) {
-      throw apiError("not_configured", "No API base URL is configured for this site (set the SEARCH_ME_API_URL repository variable and redeploy).");
+      throw apiError("not_configured", "This is the static public site; it has no backend. Run the local backend for AI answers.");
     }
     if (!/^https?:\/\/[^/]+$/i.test(base)) {
       throw apiError("not_configured", "The configured API base URL must be an absolute http(s) origin with no path.");
@@ -119,7 +124,7 @@
         throw error;
       }
       if (payload == null) throw new Error("API returned an unreadable response");
-      setApiState("live", "Live API");
+      setApiState("live", MODE === "local" ? "Local API" : "Live API");
       return payload;
     } finally {
       clearTimeout(timer);
@@ -128,11 +133,15 @@
 
   async function checkApi() {
     if (document.body.dataset.skipApiCheck === "true") return false;
+    if (MODE === "static") {
+      setApiState("static", "Static search");
+      return false;
+    }
     try {
       await requestJson("/health", { timeout: 8000 });
       return true;
     } catch (_) {
-      setApiState("demo", "Demo corpus");
+      setApiState("demo", "Static fallback");
       return false;
     }
   }
@@ -198,52 +207,92 @@
     return true;
   }
 
-  function localSearch(query, filters, options) {
-    const terms = queryTerms(query);
-    if (!terms.length) return [];
-    const sectionResults = [];
+  // Browser-side BM25 over the public export. Each document section is one retrievable unit.
+  // Fields are weighted by repeating their terms: title x3, heading x2, technologies x2, tags x1.
+  const BM25_K1 = 1.2;
+  const BM25_B = 0.75;
+  let bm25Index = null;
+
+  function stem(term) {
+    return term.length > 3 && term.endsWith("s") && !term.endsWith("ss") ? term.slice(0, -1) : term;
+  }
+
+  function tokens(text) {
+    const found = String(text || "").toLowerCase().match(/[a-z0-9][a-z0-9+#.-]*/g) || [];
+    return found.map((term) => stem(term.replace(/[.-]+$/, ""))).filter((term) => term.length > 1 && !STOPWORDS.has(term));
+  }
+
+  function buildBm25() {
+    const units = [];
     DOCS.forEach((doc) => {
-      if (!matchesFilters(doc, filters)) return;
-      const title = (doc.title || "").toLowerCase();
-      const techs = (doc.technologies || []).join(" ").toLowerCase();
-      const tags = (doc.tags || []).join(" ").toLowerCase();
       const sections = doc.sections && doc.sections.length ? doc.sections : [{ heading: doc.doc_type || "record", text: doc.body_text || doc.summary || "" }];
-      let best = null;
       sections.forEach((section) => {
-        const text = String(section.text || "");
-        const lower = text.toLowerCase();
-        const heading = String(section.heading || "").toLowerCase();
-        const matched = terms.filter((term) => lower.includes(term) || title.includes(term) || techs.includes(term) || tags.includes(term));
-        if (!matched.length) return;
-        let hitCount = 0;
-        terms.forEach((term) => {
-          hitCount += countMatches(text, term);
-          hitCount += countMatches(title, term) * 3;
-          hitCount += countMatches(heading, term) * 2;
-          hitCount += countMatches(techs, term) * 2;
-          hitCount += countMatches(tags, term);
+        const tf = new Map();
+        let length = 0;
+        const add = (text, weight) => tokens(text).forEach((term) => {
+          tf.set(term, (tf.get(term) || 0) + weight);
+          length += weight;
         });
-        const coverage = matched.length / terms.length;
-        const score = Math.min(0.98, coverage * 0.64 + Math.min(hitCount, 14) * 0.018 + (title.includes(terms[0]) ? 0.08 : 0));
-        const candidate = {
+        add(section.text, 1);
+        add(doc.title, 3);
+        add(section.heading, 2);
+        add((doc.technologies || []).join(" "), 2);
+        add((doc.tags || []).join(" "), 1);
+        units.push({ doc, section, tf, length });
+      });
+    });
+    const df = new Map();
+    units.forEach((unit) => unit.tf.forEach((_, term) => df.set(term, (df.get(term) || 0) + 1)));
+    const avg = units.reduce((sum, unit) => sum + unit.length, 0) / Math.max(units.length, 1);
+    return { units, df, avg, n: units.length };
+  }
+
+  function localSearch(query, filters, options) {
+    const terms = Array.from(new Set(tokens(query)));
+    if (!terms.length) return [];
+    if (!bm25Index) bm25Index = buildBm25();
+    const { units, df, avg, n } = bm25Index;
+    const scored = [];
+    units.forEach((unit) => {
+      if (!matchesFilters(unit.doc, filters)) return;
+      let score = 0;
+      let matched = 0;
+      terms.forEach((term) => {
+        const f = unit.tf.get(term);
+        if (!f) return;
+        matched += 1;
+        const idf = Math.log(1 + (n - df.get(term) + 0.5) / (df.get(term) + 0.5));
+        score += idf * (f * (BM25_K1 + 1)) / (f + BM25_K1 * (1 - BM25_B + BM25_B * unit.length / avg));
+      });
+      if (!score) return;
+      scored.push({ unit, score, matched });
+    });
+    // Keep the best section per document so one long record does not fill the page.
+    const best = new Map();
+    scored.forEach((item) => {
+      const current = best.get(item.unit.doc.doc_id);
+      if (!current || item.score > current.score) best.set(item.unit.doc.doc_id, item);
+    });
+    return Array.from(best.values())
+      .sort((a, b) => b.score - a.score || a.unit.doc.title.localeCompare(b.unit.doc.title))
+      .slice(0, (options && options.top_k) || 12)
+      .map((item, index) => {
+        const { doc, section } = item.unit;
+        const text = String(section.text || doc.summary || "");
+        return {
           doc_id: doc.doc_id,
           title: doc.title,
-          text: excerptAround(text || doc.summary, terms, 360),
+          text: excerptAround(text, terms, 360),
           section_path: section.heading ? [section.heading] : [],
-          score: Number(score.toFixed(4)),
-          score_type: "local_lexical_demo",
+          score: Number(item.score.toFixed(3)),
+          score_type: "static_bm25",
+          matched_terms: item.matched,
           claim_status: doc.claim_status,
           evidence_grade: doc.evidence_grade,
-          _doc: doc
+          _doc: doc,
+          rank: index + 1
         };
-        if (!best || candidate.score > best.score) best = candidate;
       });
-      if (best) sectionResults.push(best);
-    });
-    return sectionResults
-      .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
-      .slice(0, (options && options.top_k) || 12)
-      .map((item, index) => Object.assign(item, { rank: index + 1 }));
   }
 
   function renderProjectCard(doc) {
@@ -294,7 +343,7 @@
     docMap: DOC_MAP,
     root: ROOT,
     $, $$, escapeHtml, label, isHttp, docUrl, projectUrl, badge, gradeBadge, statusBadge,
-    techBadges, requestJson, checkApi, setApiState, queryTerms, highlight, excerptAround,
+    techBadges, requestJson, checkApi, setApiState, queryTerms, mode: MODE, highlight, excerptAround,
     localSearch, renderProjectCard, resultScore, setupNav
   };
 

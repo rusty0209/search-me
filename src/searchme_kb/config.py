@@ -43,8 +43,7 @@ def _bool(name: str, default: bool) -> bool:
 @dataclass
 class Settings:
     # Storage and ingestion
-    qdrant_url: str = ""
-    qdrant_api_key: str = ""
+    index_dir: Path = Path("data/index")
     collection: str = "search_me_chunks"
     embedding_provider: str = "hashing"
     embedding_model: str = "hashing-256"
@@ -108,7 +107,7 @@ class Settings:
     # Hashing vectors are lexical, not semantic. Production refuses them unless acknowledged.
     allow_hashing_embeddings: bool = False
     # On an embedding-model mismatch, drop and rebuild the collection during startup sync.
-    # Safe only because Qdrant is derived from Git. Off by default.
+    # Safe because the index is derived from the knowledge directory. Off by default.
     auto_reindex_on_mismatch: bool = False
 
     @property
@@ -135,8 +134,6 @@ class Settings:
                     "CORS_ORIGINS entries must be bare origins without a path "
                     "(for example https://user.github.io, not .../repo/)"
                 )
-        if not self.qdrant_url:
-            problems.append("QDRANT_URL must be set so vector storage is persistent")
         if (
             self.embedding_provider.strip().lower() == "hashing"
             and not self.allow_hashing_embeddings
@@ -158,11 +155,10 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
-            qdrant_url=os.environ.get("QDRANT_URL", ""),
-            qdrant_api_key=os.environ.get("QDRANT_API_KEY", ""),
-            collection=os.environ.get("QDRANT_COLLECTION", "search_me_chunks"),
-            embedding_provider=os.environ.get("EMBEDDING_PROVIDER", "hashing"),
-            embedding_model=os.environ.get("EMBEDDING_MODEL", "hashing-256"),
+            index_dir=Path(os.environ.get("INDEX_DIR", "data/index")),
+            collection=os.environ.get("INDEX_NAME", "search_me_chunks"),
+            embedding_provider=os.environ.get("EMBEDDING_PROVIDER", "sentence-transformers"),
+            embedding_model=os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
             embedding_dim=_int("EMBEDDING_DIM", 256),
             ledger_path=Path(os.environ.get("LEDGER_PATH", "data/state.sqlite3")),
             batch_size=_int("BATCH_SIZE", 64),
@@ -191,7 +187,7 @@ class Settings:
             partial_term_coverage=_float("PARTIAL_TERM_COVERAGE", 0.6),
             min_citation_overlap=_float("MIN_CITATION_OVERLAP", 0.0),
             allow_private=_bool("ALLOW_PRIVATE_DOCUMENTS", False),
-            llm_provider=os.environ.get("LLM_PROVIDER", "openai_compatible"),
+            llm_provider=os.environ.get("LLM_PROVIDER", "ollama"),
             ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
             ollama_model=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
             llm_base_url=os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1"),
