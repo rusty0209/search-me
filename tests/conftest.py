@@ -144,3 +144,11 @@ def store() -> InMemoryVectorStore:
 def ledger(settings: Settings) -> Ledger:
     with Ledger(settings.ledger_path) as instance:
         yield instance
+
+
+@pytest.fixture(autouse=True)
+def _offline_test_embeddings(monkeypatch, tmp_path):
+    """Tests use the offline hashing embedder and a temporary index, never the real model."""
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "hashing")
+    monkeypatch.setenv("EMBEDDING_MODEL", "hashing-256")
+    monkeypatch.setenv("INDEX_DIR", str(tmp_path / "index"))
